@@ -45,9 +45,9 @@ scene that contradicts an earlier one. You decide what stands.
 Foul Papers builds on [knowledge](https://github.com/rsdoiel/knowledge), the
 SQLite-backed knowledge base behind the `kb` command and terminal interface,
 and on an embedded editorial agent exposed from Harvey as an importable
-module. See the [design proposal](docs/design-proposal.md) for the
-architecture, story model, editorial passes, dialogue attribution, and
-phasing.
+module. The design brief (architecture, story model, editorial passes, dialogue
+attribution and phasing) is kept in the Laboratory workspace under
+`agents/projects/foulpapers/design/`.
 
 ## Building
 
