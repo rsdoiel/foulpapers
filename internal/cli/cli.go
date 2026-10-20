@@ -1,0 +1,263 @@
+// Package cli is the foulpapers command line: option parsing, verb dispatch
+// and exit codes. It is kept apart from cmd/foulpapers so that all of it can
+// be tested with the standard testing package.
+package cli
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+
+	"github.com/rsdoiel/foulpapers"
+	"github.com/rsdoiel/knowledge"
+)
+
+// Exit codes, per workspace DR-0003.
+const (
+	ExitOK         = 0
+	ExitNegative   = 1
+	ExitUsage      = 2
+	ExitNoInput    = 66
+	ExitInternal   = 70
+	ExitCantCreate = 73
+)
+
+const appName = "foulpapers"
+
+// verbHelp maps each verb to its help page.
+var verbHelp = map[string]string{
+	"init":     InitHelpText,
+	"ingest":   IngestHelpText,
+	"scenes":   ScenesHelpText,
+	"timeline": TimelineHelpText,
+	"check":    CheckHelpText,
+}
+
+// standardOptions are the options every program of the workspace accepts.
+type standardOptions struct {
+	help, license, version bool
+}
+
+// register adds -h/-help, and for the top level -l/-license and -v/-version,
+// to fs, each long and short name sharing one variable.
+func (o *standardOptions) register(fs *flag.FlagSet, topLevel bool) {
+	fs.BoolVar(&o.help, "h", false, "display help")
+	fs.BoolVar(&o.help, "help", false, "display help")
+	if topLevel {
+		fs.BoolVar(&o.license, "l", false, "display license")
+		fs.BoolVar(&o.license, "license", false, "display license")
+		fs.BoolVar(&o.version, "v", false, "display version")
+		fs.BoolVar(&o.version, "version", false, "display version")
+	}
+}
+
+// helpPage writes text to out with the version markup filled in.
+func helpPage(out io.Writer, text string) {
+	io.WriteString(out, foulpapers.FmtHelp(text, appName, foulpapers.Version, foulpapers.ReleaseDate, foulpapers.ReleaseHash))
+}
+
+/** Run is the testable body of main.
+ *
+ * Parameters:
+ *   args   ([]string)  — the command line without the program name
+ *   stdout (io.Writer) — normal output
+ *   stderr (io.Writer) — errors and warnings
+ *
+ * Returns:
+ *   int — the process exit code
+ *
+ * Example:
+ *   os.Exit(cli.Run(os.Args[1:], os.Stdout, os.Stderr))
+ */
+func Run(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet(appName, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() {}
+	var std standardOptions
+	std.register(fs, true)
+
+	if err := fs.Parse(args); err != nil {
+		fmt.Fprintf(stderr, "Run '%s -help' for usage.\n", appName)
+		return ExitUsage
+	}
+	switch {
+	case std.help:
+		helpPage(stdout, HelpText)
+		return ExitOK
+	case std.license:
+		fmt.Fprint(stdout, foulpapers.LicenseText)
+		return ExitOK
+	case std.version:
+		fmt.Fprintf(stdout, "%s %s %s\n", appName, foulpapers.Version, foulpapers.ReleaseHash)
+		return ExitOK
+	case fs.NArg() == 0:
+		helpPage(stdout, HelpText)
+		return ExitOK
+	}
+
+	verb, rest := fs.Arg(0), fs.Args()[1:]
+	if verb == "help" {
+		return runHelp(rest, stdout, stderr)
+	}
+	if _, ok := verbHelp[verb]; !ok {
+		fmt.Fprintf(stderr, "%s: unknown verb %q. Run '%s -help' for usage.\n", appName, verb, appName)
+		return ExitUsage
+	}
+	return runVerb(verb, rest, stdout, stderr)
+}
+
+// runHelp implements `foulpapers help [VERB]`.
+func runHelp(args []string, stdout, stderr io.Writer) int {
+	switch len(args) {
+	case 0:
+		helpPage(stdout, HelpText)
+		return ExitOK
+	case 1:
+		if text, ok := verbHelp[args[0]]; ok {
+			helpPage(stdout, text)
+			return ExitOK
+		}
+		fmt.Fprintf(stderr, "%s help: no help for %q\n", appName, args[0])
+		return ExitUsage
+	}
+	fmt.Fprintf(stderr, "%s help: takes at most one verb\n", appName)
+	return ExitUsage
+}
+
+// runVerb parses the verb's own options, of which there are none beyond
+// -h/-help, and runs it.
+func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet(appName+" "+verb, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() {}
+	var std standardOptions
+	std.register(fs, false)
+	if err := fs.Parse(args); err != nil {
+		fmt.Fprintf(stderr, "Run '%s help %s' for usage.\n", appName, verb)
+		return ExitUsage
+	}
+	if std.help {
+		helpPage(stdout, verbHelp[verb])
+		return ExitOK
+	}
+	rest := fs.Args()
+	switch {
+	case verb == "ingest" && len(rest) == 0:
+		fmt.Fprintf(stderr, "%s ingest: needs at least one file\n", appName)
+		return ExitUsage
+	case verb == "init" && len(rest) > 0, verb != "ingest" && verb != "init" && len(rest) > 1:
+		fmt.Fprintf(stderr, "%s %s: unexpected argument %q\n", appName, verb, rest[len(rest)-1])
+		return ExitUsage
+	}
+
+	if verb == "init" {
+		return runInit(stdout, stderr)
+	}
+	root, err := foulpapers.FindWorkspace(".")
+	if err != nil {
+		return fail(stderr, err)
+	}
+	ws, err := foulpapers.OpenWorkspace(root)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	defer ws.Close()
+
+	if verb == "ingest" {
+		res, err := ws.Ingest(rest...)
+		for _, r := range res {
+			fmt.Fprintf(stdout, "%-8s %s (%d scenes)\n", r.Action, r.Path, r.EventsWritten)
+			for _, warn := range r.StoryWarnings {
+				fmt.Fprintf(stderr, "warning: %s: %s\n", r.Path, warn)
+			}
+		}
+		if err != nil {
+			return fail(stderr, err)
+		}
+		return ExitOK
+	}
+
+	project := ""
+	if len(rest) == 1 {
+		project = rest[0]
+	} else if project, err = ws.ProjectAt("."); err != nil {
+		return fail(stderr, err)
+	}
+	switch verb {
+	case "scenes", "timeline":
+		var entries []knowledge.TimelineEntry
+		if verb == "scenes" {
+			entries, err = ws.Scenes(project)
+		} else {
+			entries, err = ws.Timeline(project)
+		}
+		if err != nil {
+			return fail(stderr, err)
+		}
+		for _, e := range entries {
+			fmt.Fprintln(stdout, sceneLine(e))
+		}
+	case "check":
+		findings, err := ws.Check(project)
+		if err != nil {
+			return fail(stderr, err)
+		}
+		for _, f := range findings {
+			fmt.Fprintf(stdout, "%-20s %s: %s\n", f.Kind, f.Document, f.Message)
+		}
+		if len(findings) > 0 {
+			return ExitNegative
+		}
+	}
+	return ExitOK
+}
+
+// runInit makes the current directory a workspace.
+func runInit(stdout, stderr io.Writer) int {
+	dir, err := os.Getwd()
+	if err != nil {
+		return fail(stderr, err)
+	}
+	if err := foulpapers.InitWorkspace(dir); err != nil {
+		return fail(stderr, err)
+	}
+	fmt.Fprintf(stdout, "created workspace %s\n", dir)
+	return ExitOK
+}
+
+// sceneLine formats one timeline entry as a single line.
+func sceneLine(e knowledge.TimelineEntry) string {
+	ev := e.Event
+	label := ev.Label
+	if label == "" {
+		label = "-"
+	}
+	when := ev.StoryTimeText
+	switch {
+	case e.InCycle:
+		when += " (in a cycle)"
+	case e.Unordered:
+		when += " (unordered)"
+	case e.Undated:
+		when = "(undated)"
+	}
+	return fmt.Sprintf("%-6s %-16s %-24s %s", ev.SceneID, label, when, filepath.Base(e.DocumentPath))
+}
+
+// fail reports err on stderr and returns the exit code for its class.
+func fail(stderr io.Writer, err error) int {
+	fmt.Fprintf(stderr, "%s: %v\n", appName, err)
+	switch {
+	case errors.Is(err, foulpapers.ErrNotProject):
+		return ExitUsage
+	case errors.Is(err, fs.ErrNotExist):
+		return ExitNoInput
+	case errors.Is(err, fs.ErrExist):
+		return ExitCantCreate
+	}
+	return ExitInternal
+}

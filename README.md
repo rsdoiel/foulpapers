@@ -10,8 +10,9 @@ tool lives between the two. It marks the margin of your draft, pointing out
 a sentence that is hard to follow, a character whose voice has drifted, or a
 scene that contradicts an earlier one. You decide what stands.
 
-> **Status:** early design and scaffolding. The command currently prints its
-> version and a list of planned commands. Nothing else works yet.
+> **Status:** early design and scaffolding. The command can ingest Fountain and
+> Markdown manuscripts and list scenes, the story timeline and continuity
+> findings (`foulpapers help`). Nothing else works yet.
 
 ## What it is for
 
@@ -48,6 +49,29 @@ and on an embedded editorial agent exposed from Harvey as an importable
 module. The design brief (architecture, story model, editorial passes, dialogue
 attribution and phasing) is kept in the Laboratory workspace under
 `agents/projects/foulpapers/design/`.
+
+## Workspace and projects
+
+Foul Papers works in a *workspace*: a directory holding one knowledge
+database that all your projects share. Each project is a git repository
+directly beneath it, never nested, so research can be shared while each
+repository holds only the drafts for one work. Ignore the project
+directories in the workspace's own `.gitignore`.
+
+```
+~/Writing/              the workspace (foulpapers init)
+  the-long-fire/        a project: its drafts
+  salt-road/            another project
+```
+
+```shell
+cd ~/Writing && foulpapers init
+cd the-long-fire
+foulpapers ingest act1.fountain act2.fountain
+foulpapers scenes
+foulpapers timeline
+foulpapers check
+```
 
 ## Building
 
