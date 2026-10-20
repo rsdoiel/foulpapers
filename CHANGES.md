@@ -1,0 +1,16 @@
+# Changes
+
+## v0.0.1 — 2026-10-20
+
+First working command. Pre-release.
+
+### Added
+
+- **The workspace model.** A workspace is a directory holding one knowledge database (`agents/knowledge.db`) shared by
+  all projects. Each project is a git repository directly beneath it, never nested. Documents are stored under their
+  path relative to the workspace root, so the index survives the workspace moving.
+- **`foulpapers init`, `ingest`, `scenes`, `timeline` and `check`**, over `knowledge` v0.0.26. No verb takes options;
+  the workspace and project come from the current directory or a `PROJECT` argument. `check` exits 1 when it has
+  findings.
+- `-h/-help/--help`, `-l/-license/--license` and `-v/-version/--version`; Markdown help pages in the man-page structure
+  for the program and each verb.

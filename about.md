@@ -1,0 +1,74 @@
+---
+title: foulpapers
+abstract: |-
+  A terminal application for writing novels, novellas, screenplays, audio plays, stage scripts and non-fiction, with an editorial assistant that annotates and does not author. Built on the knowledge module: story structure (scenes, characters, places, story time kept separate from narrative order) is indexed from plain-text manuscript files, which remain the source of truth.
+authors:
+  - family_name: Doiel
+    given_name: R. S.
+    id: https://orcid.org/0000-0003-0900-6903
+
+
+
+repository_code: https://github.com/rsdoiel/foulpapers
+version: 0.0.1
+license_url: https://www.gnu.org/licenses/agpl-3.0.txt
+
+programming_language:
+  - Go >= 1.26.4
+
+keywords:
+  - writing
+  - screenplay
+  - Fountain
+  - Markdown
+  - timeline
+  - editorial
+  - CLI
+  - TUI
+
+
+---
+
+About this software
+===================
+
+## foulpapers 0.0.1
+
+Pre-release. The foulpapers command can ingest Fountain and Markdown manuscripts and list scenes, the story timeline and continuity findings.
+
+## Authors
+
+- [R. S. Doiel](https://orcid.org/0000-0003-0900-6903)
+
+
+
+
+
+
+A terminal application for writing novels, novellas, screenplays, audio plays, stage scripts and non-fiction, with an editorial assistant that annotates and does not author. Built on the knowledge module: story structure (scenes, characters, places, story time kept separate from narrative order) is indexed from plain-text manuscript files, which remain the source of truth.
+
+- [License](https://www.gnu.org/licenses/agpl-3.0.txt)
+- [Code Repository](https://github.com/rsdoiel/foulpapers)
+  - [Issue Tracker](https://github.com/rsdoiel/foulpapers/issues)
+
+## Programming languages
+
+- Go >= 1.26.4
+
+
+
+
+## Software Requirements
+
+- Go >= 1.26.4
+- github.com/rsdoiel/knowledge >= 0.0.26
+- github.com/rsdoiel/fountain >= 1.0.3
+
+
+## Software Suggestions
+
+- CMTools >= 0.0.46
+- Pandoc >= 3.9
+- GNU Make >= 3
+
+

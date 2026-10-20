@@ -85,6 +85,9 @@ go test ./...
 bin/foulpapers -version
 ```
 
+Or `make`, `make test` and `make install` (needs `cmt`, Pandoc and GNU Make for the
+generated files and man pages).
+
 ## License
 
 Foul Papers is released under the GNU Affero General Public License v3.0.

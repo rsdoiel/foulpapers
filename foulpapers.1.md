@@ -1,0 +1,98 @@
+%foulpapers(1) user manual | version 0.0.1 b7cbe6d
+% R. S. Doiel
+% 2026-10-20
+
+# NAME
+
+foulpapers — a writer's terminal application and editorial assistant
+
+# SYNOPSIS
+
+foulpapers [-h|-help] [-l|-license] [-v|-version]
+
+foulpapers VERB [PARAMETERS...]
+
+foulpapers help [VERB]
+
+# DESCRIPTION
+
+foulpapers indexes a manuscript written in Fountain or Markdown and reports on
+its story structure: scenes, story time kept separate from narrative order, and
+continuity problems. It annotates; it does not author. The manuscript files are
+the source of truth and the knowledge database under the work's directory is a
+derived index.
+
+# WORKSPACE AND PROJECTS
+
+A workspace is a directory holding one knowledge database (agents/knowledge.db),
+shared by all the writer's projects. Each project is a git repository directly
+beneath the workspace; projects are never nested. foulpapers finds the workspace
+by walking up from the current directory. It takes the project from where you
+are, or from the project name you give.
+
+    ~/Writing/              the workspace
+      the-long-fire/        a project: drafts for one work
+      salt-road/            another project
+
+Create a workspace with "foulpapers init" in its directory.
+
+# STANDARD OPTIONS
+
+Each is accepted with one or two dashes: -help and --help are the same option.
+
+-h, -help
+: display this help page. "foulpapers VERB -help" prints that verb's page
+
+-l, -license
+: display the license
+
+-v, -version
+: display the program name, version and release hash
+
+# VERBS
+
+init
+: make the current directory a workspace
+
+ingest FILE...
+: index manuscript files, each into the project it lives in
+
+scenes [PROJECT]
+: list a project's scenes in manuscript order
+
+timeline [PROJECT]
+: list a project's scenes in story time; scenes whose order is not
+  established are marked
+
+check [PROJECT]
+: report continuity problems (advisory); exits 1 when there are any
+
+PROJECT is a directory name in the workspace. It may be left out inside a
+project.
+
+# EXIT STATUS
+
+0
+: success
+
+1
+: check found problems
+
+2
+: the command line is wrong: unknown verb or option, missing or surplus
+  argument, or a name or file that is not in a project
+
+66
+: no workspace was found, or a named file is missing
+
+73
+: init was run inside an existing workspace
+
+70
+: an internal or database error
+
+# SEE ALSO
+
+foulpapers help init, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
+foulpapers help check
+

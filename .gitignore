@@ -43,3 +43,11 @@ dist/
 # Editors and OS
 .DS_Store
 *.swp
+
+# The knowledge database is a derived index and does not version well in git.
+*.db
+*.db-shm
+*.db-wal
+*.db.pre-*
+man
+testout
