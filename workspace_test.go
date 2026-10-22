@@ -5,12 +5,13 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/rsdoiel/knowledge"
 )
 
-// newWorkspace makes a workspace with the given projects (git repositories)
+// newWorkspace makes a workspace with the given projects (directories holding foulpapers.yaml)
 // and returns its root. The ceiling keeps the walk from reaching a real one.
 func newWorkspace(t *testing.T, projects ...string) string {
 	t.Helper()
@@ -20,11 +21,20 @@ func newWorkspace(t *testing.T, projects ...string) string {
 		t.Fatal(err)
 	}
 	for _, p := range projects {
-		if err := os.MkdirAll(filepath.Join(root, p, ".git"), 0o755); err != nil {
-			t.Fatal(err)
-		}
+		makeProject(t, filepath.Join(root, p))
 	}
 	return root
+}
+
+// makeProject marks dir as a project.
+func makeProject(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, ProjectMarker), []byte("{}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func copyFixture(t *testing.T, dst string) {
@@ -75,7 +85,7 @@ func TestInitWorkspace_RefusesInsideOne(t *testing.T) {
 
 func TestProjectAt(t *testing.T) {
 	root := newWorkspace(t, "the-fire")
-	os.MkdirAll(filepath.Join(root, "notes"), 0o755) // not a git repository
+	os.MkdirAll(filepath.Join(root, "notes"), 0o755) // no foulpapers.yaml
 	ws := openWorkspace(t, root)
 	if name, err := ws.ProjectAt(filepath.Join(root, "the-fire", "act1", "a.fountain")); err != nil || name != "the-fire" {
 		t.Errorf("deep file: %q, %v", name, err)
@@ -186,6 +196,63 @@ func TestWorkspace_CheckWorksFromInsideAProject(t *testing.T) {
 	for _, f := range findings {
 		if f.Kind == "missing-file" {
 			t.Errorf("stored paths are workspace-relative, so check must resolve them there: %+v", f)
+		}
+	}
+}
+
+func TestOpenWorkspace_JSONLWithoutDatabase(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv(knowledge.CeilingEnv, filepath.Dir(root))
+	if err := os.MkdirAll(filepath.Join(root, "agents"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "agents", "knowledge.jsonl"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := OpenWorkspace(root)
+	if !errors.Is(err, fs.ErrNotExist) || !strings.Contains(err.Error(), "kb import") {
+		t.Fatalf("err = %v, want fs.ErrNotExist naming kb import", err)
+	}
+	if _, serr := os.Stat(filepath.Join(root, "agents", "knowledge.db")); serr == nil {
+		t.Error("an empty database was created")
+	}
+}
+
+func TestProjectAt_NeedsNoGit(t *testing.T) {
+	root := newWorkspace(t, "the-fire")
+	if _, err := os.Stat(filepath.Join(root, "the-fire", ".git")); err == nil {
+		t.Fatal("test project should not be a git repository")
+	}
+	ws := openWorkspace(t, root)
+	if name, err := ws.ProjectAt(filepath.Join(root, "the-fire", "a.md")); err != nil || name != "the-fire" {
+		t.Errorf("got %q, %v", name, err)
+	}
+	// A bare .git directory is not a marker.
+	os.MkdirAll(filepath.Join(root, "repo", ".git"), 0o755)
+	if _, err := ws.ProjectAt(filepath.Join(root, "repo", "a.md")); !errors.Is(err, ErrNotProject) {
+		t.Errorf("git-only directory: err = %v, want ErrNotProject", err)
+	}
+}
+
+func TestProjectAt_NestedCollections(t *testing.T) {
+	root := newWorkspace(t)
+	makeProject(t, filepath.Join(root, "Articles", "LargeLanguageModels"))
+	makeProject(t, filepath.Join(root, "Articles", "Go"))
+	os.MkdirAll(filepath.Join(root, "Articles", "LargeLanguageModels", "block_extractor"), 0o755)
+	ws := openWorkspace(t, root)
+	got, err := ws.ProjectAt(filepath.Join(root, "Articles", "LargeLanguageModels", "block_extractor", "notes.md"))
+	if err != nil || got != "Articles/LargeLanguageModels" {
+		t.Errorf("asset directory: %q, %v", got, err)
+	}
+	if _, err := ws.ProjectAt(filepath.Join(root, "Articles", "stray.md")); !errors.Is(err, ErrNotProject) {
+		t.Errorf("file between collections: err = %v, want ErrNotProject", err)
+	}
+	if err := ws.Project("Articles/Go"); err != nil {
+		t.Errorf("Project(Articles/Go) = %v", err)
+	}
+	for _, bad := range []string{"", "..", "../x", "Articles", "/etc"} {
+		if err := ws.Project(bad); !errors.Is(err, ErrNotProject) {
+			t.Errorf("Project(%q) = %v, want ErrNotProject", bad, err)
 		}
 	}
 }

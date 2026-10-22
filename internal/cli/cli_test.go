@@ -96,7 +96,10 @@ func writing(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
 	t.Setenv(knowledge.CeilingEnv, filepath.Dir(root))
-	if err := os.MkdirAll(filepath.Join(root, "the-fire", ".git"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(root, "the-fire"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "the-fire", "foulpapers.yaml"), []byte("{}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	src, err := os.ReadFile("../../testdata/fire.fountain")

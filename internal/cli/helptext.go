@@ -29,8 +29,9 @@ derived index.
 # WORKSPACE AND PROJECTS
 
 A workspace is a directory holding one knowledge database (agents/knowledge.db),
-shared by all the writer's projects. Each project is a git repository directly
-beneath the workspace; projects are never nested. {app_name} finds the workspace
+shared by all the writer's projects. A project is a directory beneath the
+workspace that holds a foulpapers.yaml; a collection of related pieces is a
+project. {app_name} assumes nothing about version control. {app_name} finds the workspace
 by walking up from the current directory. It takes the project from where you
 are, or from the project name you give.
 
@@ -118,8 +119,12 @@ const InitHelpText = `%{app_name}-init(1) user manual | version {version} {relea
 # DESCRIPTION
 
 Creates the knowledge database (agents/knowledge.db) in the current directory,
-making it the workspace for all of the writer's projects. The projects are git
-repositories directly beneath it. Run it once.
+making it the workspace for all of the writer's projects. The projects are
+directories with a foulpapers.yaml beneath it. Run it once.
+
+A fresh clone of a workspace holds agents/knowledge.jsonl but no database.
+Do not run init there. Build the database with "kb import -in
+agents/knowledge.jsonl"; until then every verb exits 66 and says so.
 
 # EXIT STATUS
 
@@ -143,8 +148,8 @@ const IngestHelpText = `%{app_name}-ingest(1) user manual | version {version} {r
 
 # DESCRIPTION
 
-Indexes each Fountain or Markdown FILE into the project it lives in: the first
-directory beneath the workspace, which must be a git repository. A file is stored
+Indexes each Fountain or Markdown FILE into the project it lives in: the nearest
+directory above it, beneath the workspace, that holds a foulpapers.yaml. A file is stored
 under its path relative to the workspace, so the index stays valid when the
 workspace sits elsewhere. An unchanged file is skipped but its story events are
 still rebuilt. Every file is tried; the first failure decides the exit status.

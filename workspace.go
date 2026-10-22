@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -26,14 +27,15 @@ func (*noWorkspaceError) Error() string {
 func (*noWorkspaceError) Is(target error) bool { return target == fs.ErrNotExist }
 
 /** ErrNotProject is returned when a name or path does not lead to a project,
- * which is a directory directly under the workspace that is a git repository.
+ * which is a directory inside the workspace that holds a foulpapers.yaml.
  * It is a bad value on the command line.
  */
 var ErrNotProject = errors.New("not a project")
 
 /** Workspace is the writer's workspace: a directory holding one knowledge
- * database, shared by every project, and one git repository per project
- * directly beneath it. Projects are never nested.
+ * database, shared by every project, and the projects beneath it. A project is
+ * a directory with a foulpapers.yaml; the workspace makes no assumption about
+ * version control.
  *
  * Example:
  *   ws, err := foulpapers.OpenWorkspace("/home/me/Writing")
@@ -118,12 +120,20 @@ func InitWorkspace(dir string) error {
  *
  * Returns:
  *   *Workspace — the open workspace
- *   error      — if the database cannot be opened
+ *   error      — if the database cannot be opened, or fs.ErrNotExist when the
+ *                workspace has only a JSON-L snapshot (a fresh clone)
  *
  * Example:
  *   ws, err := foulpapers.OpenWorkspace(root)
  */
 func OpenWorkspace(root string) (*Workspace, error) {
+	db := knowledge.DefaultPath(root)
+	jsonl := filepath.Join(filepath.Dir(db), knowledge.MarkerJSONL)
+	if _, err := os.Stat(db); errors.Is(err, fs.ErrNotExist) {
+		if _, jerr := os.Stat(jsonl); jerr == nil {
+			return nil, fmt.Errorf("%s has a JSON-L snapshot but no database; build it with \"kb import -in %s\": %w", root, jsonl, fs.ErrNotExist)
+		}
+	}
 	kb, err := knowledge.Open(knowledge.DefaultPath(root))
 	if err != nil {
 		return nil, err
@@ -134,14 +144,19 @@ func OpenWorkspace(root string) (*Workspace, error) {
 /** Close releases the database. */
 func (ws *Workspace) Close() error { return ws.kb.Close() }
 
-// isGitRepo reports whether dir holds a .git directory or file.
-func isGitRepo(dir string) bool {
-	_, err := os.Stat(filepath.Join(dir, ".git"))
-	return err == nil
+/** ProjectMarker is the file whose presence makes a directory a project. */
+const ProjectMarker = "foulpapers.yaml"
+
+// isProject reports whether the workspace-relative directory rel holds a
+// ProjectMarker.
+func (ws *Workspace) isProject(rel string) bool {
+	fi, err := os.Stat(filepath.Join(ws.Root, filepath.FromSlash(rel), ProjectMarker))
+	return err == nil && fi.Mode().IsRegular()
 }
 
-/** ProjectAt names the project that contains path: the first directory
- * beneath the workspace, which must be a git repository.
+/** ProjectAt names the project that contains path: the nearest directory at or
+ * above path, beneath the workspace, that holds a foulpapers.yaml. The name is
+ * that directory's path relative to the workspace, with forward slashes.
  *
  * Parameters:
  *   path (string) — a file or directory, absolute or relative to the current
@@ -150,10 +165,10 @@ func isGitRepo(dir string) bool {
  * Returns:
  *   string — the project name
  *   error  — ErrNotProject when path is the workspace itself, lies outside it,
- *            or is not in a git repository directly beneath it
+ *            or is not inside a directory with a foulpapers.yaml
  *
  * Example:
- *   name, err := ws.ProjectAt("the-long-fire/act1.fountain") // "the-long-fire"
+ *   name, err := ws.ProjectAt("Articles/Go/notes.md") // "Articles/Go"
  */
 func (ws *Workspace) ProjectAt(path string) (string, error) {
 	abs, err := filepath.Abs(path)
@@ -164,27 +179,33 @@ func (ws *Workspace) ProjectAt(path string) (string, error) {
 	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return "", fmt.Errorf("%w: %s is not inside a project of %s", ErrNotProject, path, ws.Root)
 	}
-	name := strings.SplitN(rel, string(filepath.Separator), 2)[0]
-	if !isGitRepo(filepath.Join(ws.Root, name)) {
-		return "", fmt.Errorf("%w: %s is not a git repository", ErrNotProject, filepath.Join(ws.Root, name))
+	for dir := filepath.ToSlash(rel); dir != "." && dir != "/"; dir = pathDir(dir) {
+		if ws.isProject(dir) {
+			return dir, nil
+		}
 	}
-	return name, nil
+	return "", fmt.Errorf("%w: no %s at or above %s", ErrNotProject, ProjectMarker, path)
 }
+
+// pathDir is path.Dir for slash-separated names.
+func pathDir(p string) string { return path.Dir(p) }
 
 /** Project checks that name is a project of the workspace.
  *
  * Parameters:
- *   name (string) — a directory name directly beneath the workspace
+ *   name (string) — a project name as ProjectAt returns it: a path beneath
+ *                   the workspace, with forward slashes
  *
  * Returns:
- *   error — ErrNotProject when it is not a git repository there
+ *   error — ErrNotProject when name is not a directory there holding a
+ *           foulpapers.yaml
  *
  * Example:
- *   err := ws.Project("salt-road")
+ *   err := ws.Project("Articles/Go")
  */
 func (ws *Workspace) Project(name string) error {
-	if name == "" || name != filepath.Base(name) || !isGitRepo(filepath.Join(ws.Root, name)) {
-		return fmt.Errorf("%w: %q is not a git repository in %s", ErrNotProject, name, ws.Root)
+	if !filepath.IsLocal(filepath.FromSlash(name)) || !ws.isProject(name) {
+		return fmt.Errorf("%w: %q has no %s in %s", ErrNotProject, name, ProjectMarker, ws.Root)
 	}
 	return nil
 }

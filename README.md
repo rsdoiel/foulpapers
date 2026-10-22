@@ -1,5 +1,7 @@
 # Foul Papers
 
+<img src="images/foulpapers-pheasant.svg" alt="A stylized pheasant whose tail feather is a quill" width="160" align="right">
+
 A terminal application for writing novels, novellas, screenplays, audio
 plays, stage scripts and non-fiction, with an editorial assistant that
 **annotates; it does not author**.
@@ -53,19 +55,24 @@ attribution and phasing) is kept in the Laboratory workspace under
 ## Workspace and projects
 
 Foul Papers works in a *workspace*: a directory holding one knowledge
-database that all your projects share. Each project is a git repository
-directly beneath it, never nested, so research can be shared while each
-repository holds only the drafts for one work. Ignore the project
-directories in the workspace's own `.gitignore`.
+database that all your projects share. A project is any directory beneath the
+workspace that holds a `foulpapers.yaml`, for a novel, or for a collection of
+related articles. Projects may sit inside other directories; where one project
+holds another, a file belongs to the nearest. Foul Papers assumes nothing about version
+control: the workspace can be one git repository, several, or none.
 
 ```
 ~/Writing/              the workspace (foulpapers init)
   the-long-fire/        a project: its drafts
-  salt-road/            another project
+    foulpapers.yaml
+  Articles/
+    Go/                 a project: one collection of articles
+      foulpapers.yaml
 ```
 
 ```shell
 cd ~/Writing && foulpapers init
+echo "{}" > the-long-fire/foulpapers.yaml   # until a verb creates it
 cd the-long-fire
 foulpapers ingest act1.fountain act2.fountain
 foulpapers scenes
