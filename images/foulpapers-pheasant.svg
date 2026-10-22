@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t">
+  <title id="t">Foul Papers: a stylized pheasant whose long tail feather is a quill</title>
+  <circle cx="128" cy="128" r="124" fill="#f3ead7"/>
+  <!-- tail feather / quill -->
+  <path d="M104 142 C80 146 50 160 24 190 C62 192 100 176 130 156 Z" fill="#7a3b1d"/>
+  <path d="M104 142 C74 150 46 166 24 190" fill="none" stroke="#2b1a10" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 190 L16 202 L30 196 Z" fill="#2b1a10"/>
+  <g stroke="#e8c98a" stroke-width="4" stroke-linecap="round">
+    <path d="M94 150 L108 160"/><path d="M78 157 L94 169"/><path d="M62 166 L78 178"/><path d="M46 177 L62 186"/>
+  </g>
+  <!-- legs -->
+  <g stroke="#8a6a3a" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M132 172 L130 216 M130 216 L116 222 M130 216 L142 224"/>
+    <path d="M152 170 L156 214 M156 214 L142 222 M156 214 L168 222"/>
+  </g>
+  <!-- body -->
+  <ellipse cx="136" cy="140" rx="64" ry="40" transform="rotate(-18 136 140)" fill="#b5532a"/>
+  <!-- wing -->
+  <path d="M92 134 C112 112 152 112 176 130 C160 158 118 166 92 134 Z" fill="#8c3d1c"/>
+  <g fill="none" stroke="#e8c98a" stroke-width="3" stroke-linecap="round">
+    <path d="M112 134 q10 -8 20 0"/><path d="M130 138 q10 -8 20 0"/><path d="M122 148 q10 -8 20 0"/>
+  </g>
+  <!-- neck, ring, head -->
+  <path d="M168 120 C176 100 180 92 186 80 L206 92 C200 112 196 128 188 144 Z" fill="#1f5c4a"/>
+  <path d="M170 124 C180 128 192 134 200 128" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="190" cy="76" r="22" fill="#1f5c4a"/>
+  <circle cx="194" cy="78" r="11" fill="#c0392b"/>
+  <circle cx="196" cy="76" r="4" fill="#1b1b1b"/>
+  <circle cx="197.2" cy="74.8" r="1.2" fill="#fffaf0"/>
+  <path d="M209 74 L228 82 L209 90 Z" fill="#e0b84a"/>
+  <!-- ear tufts -->
+  <path d="M176 58 L170 44 L186 54 Z" fill="#1f5c4a"/>
+</svg>
