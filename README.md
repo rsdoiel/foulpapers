@@ -82,7 +82,7 @@ foulpapers check
 
 ## Building
 
-Requires Go 1.26.4 or later.
+Requires Go 1.27.3 or later.
 
 ```shell
 git clone https://github.com/rsdoiel/foulpapers
