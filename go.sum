@@ -14,10 +14,10 @@ github.com/ncruces/go-strftime v1.1.0 h1:vtPmPWMkb539RGV9WpWT9EwJGvrOCKvMNI4obWL
 github.com/ncruces/go-strftime v1.1.0/go.mod h1:yVaq7iwCN09vHRrKBrrflXT0M9tTMG2KmZ9Fj7xeG/g=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
-github.com/rsdoiel/fountain v1.0.3 h1:N5oz6MP/J5KAh5Dc7yPsnrT4TEiZz5TK8UXjR5BJnXM=
-github.com/rsdoiel/fountain v1.0.3/go.mod h1:qsWthDn7KviYlng5KTKOnGRHQSWojbxkv7Boq9roPYk=
-github.com/rsdoiel/knowledge v0.0.31 h1:SX6Ely/rvubGkXDrcIuw+PHw+rQi/9jEPM5Kzqb/h1Q=
-github.com/rsdoiel/knowledge v0.0.31/go.mod h1:S+W0mNlya4wtZY9h/MMb8oI16EO1onGzItyUs1y6FQI=
+github.com/rsdoiel/fountain v1.0.5 h1:vkCkaYB+fl2+aH+JzdlXm63cFHa+GbtlvzcHaja9oPU=
+github.com/rsdoiel/fountain v1.0.5/go.mod h1:qkYUtDgmynNKV2VBbeLOBurXM7JfnqRuZ3rqTW9jScA=
+github.com/rsdoiel/knowledge v0.0.33 h1:t4Vj2BA2UTdJGmu58uGpD++nm3Lk/skK/hVp8kDykPs=
+github.com/rsdoiel/knowledge v0.0.33/go.mod h1:NZG3K0hi6Jezi5Ey8ohwQNnIfcvCuX8q+5BZ4ne4rSY=
 golang.org/x/mod v0.42.0 h1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg=
 golang.org/x/mod v0.42.0/go.mod h1:u5fzIrRInkL8MaO1cbRkUHT64v303YIT5KEqpNr7jRs=
 golang.org/x/sync v0.25.0 h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=
