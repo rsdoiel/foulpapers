@@ -48,3 +48,18 @@ func TestReviewAndDecide(t *testing.T) {
 		t.Errorf("malformed sidecar: code = %d, want 65", code)
 	}
 }
+
+func TestReviewShowsTheSentenceAsWritten(t *testing.T) {
+	root := writing(t)
+	run(t, "init")
+	text := "---\ndraft: true\n---\nFirst one. It is very\n[cold](http://example.org/x) out.\n"
+	if err := os.WriteFile(filepath.Join(root, "the-fire", "a.md"), []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, out, _ := run(t, "review", "the-fire")
+	lines := strings.Split(strings.TrimRight(out, "\n"), "\n")
+	want := "    It is very [cold](http://example.org/x) out."
+	if len(lines) != 2 || lines[1] != want {
+		t.Errorf("review = %q, want the second line %q", out, want)
+	}
+}

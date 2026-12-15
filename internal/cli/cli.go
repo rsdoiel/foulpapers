@@ -247,6 +247,7 @@ func runReview(ws *foulpapers.Workspace, project string, stdout, stderr io.Write
 			state = " [" + it.State + "]"
 		}
 		fmt.Fprintf(stdout, "%s %s:%d %s %s%s\n", it.ID, it.Path, it.Line, it.Check, it.Message, state)
+		fmt.Fprintf(stdout, "    %s\n", it.Text)
 	}
 	if r.Skipped > 0 {
 		fmt.Fprintf(stderr, "not reviewed for their status: %d Markdown file(s)\n", r.Skipped)

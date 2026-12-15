@@ -13,7 +13,8 @@ foulpapers review [PROJECT]
 # DESCRIPTION
 
 Runs the editorial checks on the project's Markdown manuscripts and lists each
-open finding: its id, file and line, check, and message. The one check so far is
+open finding: its id, file and line, check, and message, then the sentence on an
+indented line of its own. The one check so far is
 filler words. foulpapers annotates and never rewrites.
 
 A manuscript is reviewed when its status is draft, revising, unpublished or

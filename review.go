@@ -27,6 +27,7 @@ type Item struct {
 	annotate.Finding
 	Path  string // relative to the workspace, with forward slashes
 	Line  int
+	Text  string // the sentence as written, on one line
 	State string
 }
 
@@ -139,7 +140,8 @@ func (ws *Workspace) Findings(project string) (Report, error) {
 		}
 		items := make([]Item, len(found))
 		for i, f := range found {
-			items[i] = Item{Finding: f, Path: rel, Line: 1 + bytes.Count(src[:f.Start], []byte("\n"))}
+			items[i] = Item{Finding: f, Path: rel, Line: 1 + bytes.Count(src[:f.Start], []byte("\n")),
+				Text: strings.Join(strings.Fields(string(src[f.Start:f.End])), " ")}
 		}
 		for _, match := range annotate.Resolve(found, annotate.Current(decisions)).Matches {
 			it := &items[match.Finding]
