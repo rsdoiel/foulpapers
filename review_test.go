@@ -1,0 +1,122 @@
+package foulpapers
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/rsdoiel/foulpapers/annotate"
+)
+
+func write(t *testing.T, path, text string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+const draft = "---\ndraft: true\n---\n\n# One\n\nIt was dark. It was very cold.\nWe left.\n"
+
+func reviewing(t *testing.T) (*Workspace, string) {
+	t.Helper()
+	root := newWorkspace(t, "p", "p/nested")
+	write(t, filepath.Join(root, "p", "a.md"), draft)
+	write(t, filepath.Join(root, "p", "done.md"), "---\npubDate: 2026-01-01\n---\nVery done.\n")
+	write(t, filepath.Join(root, "p", "scratch.md"), "Very rough.\n")
+	write(t, filepath.Join(root, "p", ".hidden", "h.md"), draft)
+	write(t, filepath.Join(root, "p", "nested", "n.md"), draft)
+	write(t, filepath.Join(root, "p", "s.fountain"), "Title: S\n\nVery.\n")
+	return openWorkspace(t, root), root
+}
+
+func findings(t *testing.T, ws *Workspace) Report {
+	t.Helper()
+	r, err := ws.Findings("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func TestFindings_ReviewableMarkdownOfThisProjectOnly(t *testing.T) {
+	ws, _ := reviewing(t)
+	r := findings(t, ws)
+	if len(r.Items) != 1 || r.Items[0].Path != "p/a.md" || r.Items[0].Line != 7 || !r.Items[0].Open() {
+		t.Fatalf("items = %+v", r.Items)
+	}
+	if r.Skipped != 2 || r.Fountain != 1 {
+		t.Errorf("skipped = %d, fountain = %d", r.Skipped, r.Fountain)
+	}
+}
+
+func TestDecide_AcceptedStaysOpenUntilTheTextChanges(t *testing.T) {
+	ws, root := reviewing(t)
+	id := findings(t, ws).Items[0].ID
+	d, err := ws.Decide("p", id, annotate.Accepted, "will do")
+	if err != nil || d.Sidecar != "p/a.md.fp" || !d.AddedAttribute {
+		t.Fatalf("Decide = %+v, %v", d, err)
+	}
+	it := findings(t, ws).Items[0]
+	if !it.Open() || it.State != annotate.Accepted {
+		t.Errorf("accepted: %+v", it)
+	}
+	write(t, filepath.Join(root, "p", "a.md"), strings.Replace(draft, "very cold", "cold", 1))
+	if r := findings(t, ws); len(r.Items) != 0 {
+		t.Errorf("fixed: %+v", r.Items)
+	}
+}
+
+func TestDecide_DismissedClosesAndAnEditAsksAgain(t *testing.T) {
+	ws, root := reviewing(t)
+	id := findings(t, ws).Items[0].ID
+	if _, err := ws.Decide("p", id, annotate.Dismissed, ""); err != nil {
+		t.Fatal(err)
+	}
+	if it := findings(t, ws).Items[0]; it.Open() {
+		t.Errorf("dismissed is open: %+v", it)
+	}
+	write(t, filepath.Join(root, "p", "a.md"), strings.Replace(draft, "very cold", "very chilly", 1))
+	it := findings(t, ws).Items[0]
+	if !it.Open() || it.State != annotate.Drifted {
+		t.Fatalf("edited: %+v", it)
+	}
+	d, err := ws.Decide("p", it.ID, annotate.Dismissed, "")
+	if err != nil || d.AddedAttribute {
+		t.Fatalf("second Decide = %+v, %v", d, err)
+	}
+	if it := findings(t, ws).Items[0]; it.Open() {
+		t.Errorf("dismissed again is open: %+v", it)
+	}
+	b, _ := os.ReadFile(filepath.Join(root, "p", ".gitattributes"))
+	if string(b) != "*.fp merge=union\n" {
+		t.Errorf(".gitattributes = %q", b)
+	}
+}
+
+func TestDecide_Refuses(t *testing.T) {
+	ws, root := reviewing(t)
+	id := findings(t, ws).Items[0].ID
+	if _, err := ws.Decide("p", "nope", annotate.Accepted, ""); !errors.Is(err, ErrNoFinding) {
+		t.Errorf("unknown id: %v", err)
+	}
+	if _, err := ws.Decide("p", id, "maybe", ""); !errors.Is(err, annotate.ErrInvalid) {
+		t.Errorf("bad decision: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "p", ".gitattributes")); err == nil {
+		t.Error(".gitattributes written by a refused decision")
+	}
+}
+
+func TestFindings_TwinSentencesAreOneFinding(t *testing.T) {
+	root := newWorkspace(t, "p")
+	write(t, filepath.Join(root, "p", "a.md"), "---\ndraft: true\n---\nSo. Very. So. Very. So.\n")
+	ws := openWorkspace(t, root)
+	if r := findings(t, ws); len(r.Items) != 1 {
+		t.Fatalf("items = %+v", r.Items)
+	}
+}
