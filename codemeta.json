@@ -27,12 +27,12 @@
   "name": "foulpapers",
   "license": "https://www.gnu.org/licenses/agpl-3.0.txt",
   "programmingLanguage": [
-    "Go >= 1.27.3"
+    "Go >= 1.27.4"
   ],
   "softwareRequirements": [
-    "Go >= 1.27.3",
-    "github.com/rsdoiel/knowledge >= 0.0.26",
-    "github.com/rsdoiel/fountain >= 1.0.3"
+    "Go >= 1.27.4",
+    "github.com/rsdoiel/knowledge >= 0.0.33",
+    "github.com/rsdoiel/fountain >= 1.0.5"
   ],
   "softwareSuggestions": [
     "CMTools >= 0.0.46",

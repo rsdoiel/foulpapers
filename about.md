@@ -14,7 +14,7 @@ version: 0.0.1
 license_url: https://www.gnu.org/licenses/agpl-3.0.txt
 
 programming_language:
-  - Go >= 1.27.3
+  - Go >= 1.27.4
 
 keywords:
   - writing
@@ -53,16 +53,16 @@ A terminal application for writing novels, novellas, screenplays, audio plays, s
 
 ## Programming languages
 
-- Go >= 1.27.3
+- Go >= 1.27.4
 
 
 
 
 ## Software Requirements
 
-- Go >= 1.27.3
-- github.com/rsdoiel/knowledge >= 0.0.26
-- github.com/rsdoiel/fountain >= 1.0.3
+- Go >= 1.27.4
+- github.com/rsdoiel/knowledge >= 0.0.33
+- github.com/rsdoiel/fountain >= 1.0.5
 
 
 ## Software Suggestions
