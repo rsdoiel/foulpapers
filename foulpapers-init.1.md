@@ -1,4 +1,4 @@
-%foulpapers-init(1) user manual | version 0.0.1 b7cbe6d
+%foulpapers-init(1) user manual | version 0.0.1 1acf682
 % R. S. Doiel
 % 2026-10-20
 
@@ -13,8 +13,12 @@ foulpapers init
 # DESCRIPTION
 
 Creates the knowledge database (agents/knowledge.db) in the current directory,
-making it the workspace for all of the writer's projects. The projects are git
-repositories directly beneath it. Run it once.
+making it the workspace for all of the writer's projects. The projects are
+directories with a foulpapers.yaml beneath it. Run it once.
+
+A fresh clone of a workspace holds agents/knowledge.jsonl but no database.
+Do not run init there. Build the database with "kb import -in
+agents/knowledge.jsonl"; until then every verb exits 66 and says so.
 
 # EXIT STATUS
 

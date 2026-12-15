@@ -11,8 +11,10 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/rsdoiel/foulpapers"
+	"github.com/rsdoiel/foulpapers/annotate"
 	"github.com/rsdoiel/knowledge"
 )
 
@@ -21,6 +23,7 @@ const (
 	ExitOK         = 0
 	ExitNegative   = 1
 	ExitUsage      = 2
+	ExitDataErr    = 65
 	ExitNoInput    = 66
 	ExitInternal   = 70
 	ExitCantCreate = 73
@@ -35,6 +38,8 @@ var verbHelp = map[string]string{
 	"scenes":   ScenesHelpText,
 	"timeline": TimelineHelpText,
 	"check":    CheckHelpText,
+	"review":   ReviewHelpText,
+	"decide":   DecideHelpText,
 }
 
 // standardOptions are the options every program of the workspace accepts.
@@ -149,7 +154,10 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 	case verb == "ingest" && len(rest) == 0:
 		fmt.Fprintf(stderr, "%s ingest: needs at least one file\n", appName)
 		return ExitUsage
-	case verb == "init" && len(rest) > 0, verb != "ingest" && verb != "init" && len(rest) > 1:
+	case verb == "decide" && len(rest) < 2:
+		fmt.Fprintf(stderr, "%s decide: needs a finding id and accepted or dismissed\n", appName)
+		return ExitUsage
+	case verb == "init" && len(rest) > 0, verb != "ingest" && verb != "init" && verb != "decide" && len(rest) > 1:
 		fmt.Fprintf(stderr, "%s %s: unexpected argument %q\n", appName, verb, rest[len(rest)-1])
 		return ExitUsage
 	}
@@ -181,6 +189,10 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		return ExitOK
 	}
 
+	if verb == "decide" {
+		return runDecide(ws, rest, stdout, stderr)
+	}
+
 	project := ""
 	if len(rest) == 1 {
 		project = rest[0]
@@ -201,6 +213,8 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		for _, e := range entries {
 			fmt.Fprintln(stdout, sceneLine(e))
 		}
+	case "review":
+		return runReview(ws, project, stdout, stderr)
 	case "check":
 		findings, err := ws.Check(project)
 		if err != nil {
@@ -212,6 +226,50 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		if len(findings) > 0 {
 			return ExitNegative
 		}
+	}
+	return ExitOK
+}
+
+// runReview lists the open findings of a project and exits 1 when there are any.
+func runReview(ws *foulpapers.Workspace, project string, stdout, stderr io.Writer) int {
+	r, err := ws.Findings(project)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	code := ExitOK
+	for _, it := range r.Items {
+		if !it.Open() {
+			continue
+		}
+		code = ExitNegative
+		state := ""
+		if it.State != "" {
+			state = " [" + it.State + "]"
+		}
+		fmt.Fprintf(stdout, "%s %s:%d %s %s%s\n", it.ID, it.Path, it.Line, it.Check, it.Message, state)
+	}
+	if r.Skipped > 0 {
+		fmt.Fprintf(stderr, "not reviewed for their status: %d Markdown file(s)\n", r.Skipped)
+	}
+	if r.Fountain > 0 {
+		fmt.Fprintf(stderr, "not checked yet: %d Fountain file(s)\n", r.Fountain)
+	}
+	return code
+}
+
+// runDecide records a decision about a finding of the current project.
+func runDecide(ws *foulpapers.Workspace, args []string, stdout, stderr io.Writer) int {
+	project, err := ws.ProjectAt(".")
+	if err != nil {
+		return fail(stderr, err)
+	}
+	d, err := ws.Decide(project, args[0], args[1], strings.Join(args[2:], " "))
+	if err != nil {
+		return fail(stderr, err)
+	}
+	fmt.Fprintf(stdout, "%s %s in %s\n", args[1], args[0], d.Sidecar)
+	if d.AddedAttribute {
+		fmt.Fprintf(stdout, "added \"*.fp merge=union\" to %s/.gitattributes\n", project)
 	}
 	return ExitOK
 }
@@ -252,8 +310,10 @@ func sceneLine(e knowledge.TimelineEntry) string {
 func fail(stderr io.Writer, err error) int {
 	fmt.Fprintf(stderr, "%s: %v\n", appName, err)
 	switch {
-	case errors.Is(err, foulpapers.ErrNotProject):
+	case errors.Is(err, foulpapers.ErrNotProject), errors.Is(err, foulpapers.ErrNoFinding), errors.Is(err, annotate.ErrInvalid):
 		return ExitUsage
+	case errors.Is(err, annotate.ErrMalformed):
+		return ExitDataErr
 	case errors.Is(err, fs.ErrNotExist):
 		return ExitNoInput
 	case errors.Is(err, fs.ErrExist):

@@ -72,6 +72,12 @@ timeline [PROJECT]
 check [PROJECT]
 : report continuity problems (advisory); exits 1 when there are any
 
+review [PROJECT]
+: list the open findings of the editorial checks; exits 1 when there are any
+
+decide ID accepted|dismissed [NOTE...]
+: record your decision about one finding of the current project
+
 PROJECT is a directory name in the workspace. It may be left out inside a
 project.
 
@@ -81,11 +87,14 @@ project.
 : success
 
 1
-: check found problems
+: check found problems, or review has open findings
 
 2
 : the command line is wrong: unknown verb or option, missing or surplus
   argument, or a name or file that is not in a project
+
+65
+: a sidecar (.fp) file cannot be read
 
 66
 : no workspace was found, or a named file is missing
@@ -99,7 +108,7 @@ project.
 # SEE ALSO
 
 {app_name} help init, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
-{app_name} help check
+{app_name} help check, {app_name} help review, {app_name} help decide
 
 `
 
@@ -243,5 +252,71 @@ out.
 # EXIT STATUS
 
 0, 1, 2, 66 and 70 as in {app_name}(1).
+
+`
+
+// ReviewHelpText is the foulpapers-review(1) page.
+const ReviewHelpText = `%{app_name}-review(1) user manual | version {version} {release_hash}
+% R. S. Doiel
+% {release_date}
+
+# NAME
+
+{app_name} review — list open findings
+
+# SYNOPSIS
+
+{app_name} review [PROJECT]
+
+# DESCRIPTION
+
+Runs the editorial checks on the project's Markdown manuscripts and lists each
+open finding: its id, file and line, check, and message. The one check so far is
+filler words. {app_name} annotates and never rewrites.
+
+A manuscript is reviewed when its status is draft, revising, unpublished or
+final. A status key in the front matter wins; otherwise draft: true is draft, a
+pubDate or datePublished is published, other front matter is unpublished, and a
+file with none is not reviewed. Fountain files are not checked yet. The number
+of files left out is reported on standard error.
+
+A dismissed finding is not listed. An accepted one is listed, marked
+[accepted], until the text changes. A dismissed sentence that has since been
+edited is listed again, marked [drifted].
+
+# EXIT STATUS
+
+0 when nothing is open, 1 when something is, 2, 66 and 70 as in {app_name}(1);
+65 when a sidecar cannot be read.
+
+`
+
+// DecideHelpText is the foulpapers-decide(1) page.
+const DecideHelpText = `%{app_name}-decide(1) user manual | version {version} {release_hash}
+% R. S. Doiel
+% {release_date}
+
+# NAME
+
+{app_name} decide — record a decision about a finding
+
+# SYNOPSIS
+
+{app_name} decide ID accepted|dismissed [NOTE...]
+
+# DESCRIPTION
+
+Records a decision about a finding of the project you are in, with ID as
+"{app_name} review" lists it. accepted means you agree and will fix it: the
+finding stays open until the text changes. dismissed closes it.
+
+The decision is appended to NAME.fp beside the manuscript; commit it with the
+manuscript. The first one in a project also adds "*.fp merge=union" to the
+project's .gitattributes, so two machines' decisions merge without conflict.
+
+# EXIT STATUS
+
+0, 2, 66 and 70 as in {app_name}(1); 2 also for an unknown ID; 65 when a
+sidecar cannot be read.
 
 `

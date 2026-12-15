@@ -1,4 +1,4 @@
-%foulpapers(1) user manual | version 0.0.1 b7cbe6d
+%foulpapers(1) user manual | version 0.0.1 1acf682
 % R. S. Doiel
 % 2026-10-20
 
@@ -25,8 +25,9 @@ derived index.
 # WORKSPACE AND PROJECTS
 
 A workspace is a directory holding one knowledge database (agents/knowledge.db),
-shared by all the writer's projects. Each project is a git repository directly
-beneath the workspace; projects are never nested. foulpapers finds the workspace
+shared by all the writer's projects. A project is a directory beneath the
+workspace that holds a foulpapers.yaml; a collection of related pieces is a
+project. foulpapers assumes nothing about version control. foulpapers finds the workspace
 by walking up from the current directory. It takes the project from where you
 are, or from the project name you give.
 
@@ -67,6 +68,12 @@ timeline [PROJECT]
 check [PROJECT]
 : report continuity problems (advisory); exits 1 when there are any
 
+review [PROJECT]
+: list the open findings of the editorial checks; exits 1 when there are any
+
+decide ID accepted|dismissed [NOTE...]
+: record your decision about one finding of the current project
+
 PROJECT is a directory name in the workspace. It may be left out inside a
 project.
 
@@ -76,11 +83,14 @@ project.
 : success
 
 1
-: check found problems
+: check found problems, or review has open findings
 
 2
 : the command line is wrong: unknown verb or option, missing or surplus
   argument, or a name or file that is not in a project
+
+65
+: a sidecar (.fp) file cannot be read
 
 66
 : no workspace was found, or a named file is missing
@@ -94,5 +104,5 @@ project.
 # SEE ALSO
 
 foulpapers help init, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
-foulpapers help check
+foulpapers help check, foulpapers help review, foulpapers help decide
 

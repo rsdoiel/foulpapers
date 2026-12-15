@@ -1,0 +1,50 @@
+package cli
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestReviewAndDecide(t *testing.T) {
+	root := writing(t)
+	run(t, "init")
+	text := "---\ndraft: true\n---\nIt was very cold.\n"
+	if err := os.WriteFile(filepath.Join(root, "the-fire", "a.md"), []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := run(t, "review", "the-fire")
+	f := strings.Fields(out)
+	if code != 1 || len(f) < 3 || f[1] != "the-fire/a.md:4" || f[2] != "filler" {
+		t.Fatalf("review = %d %q %q", code, out, errOut)
+	}
+	if !strings.Contains(errOut, "1 Fountain") {
+		t.Errorf("stderr should say Fountain was not checked: %q", errOut)
+	}
+	id := f[0]
+	t.Chdir(filepath.Join(root, "the-fire"))
+
+	code, out, errOut = run(t, "decide", id, "accepted", "will", "fix")
+	if code != 0 || !strings.Contains(out, "the-fire/a.md.fp") || !strings.Contains(out, ".gitattributes") {
+		t.Fatalf("decide = %d %q %q", code, out, errOut)
+	}
+	if code, out, _ = run(t, "review"); code != 1 || !strings.Contains(out, "[accepted]") {
+		t.Errorf("accepted: %d %q", code, out)
+	}
+	run(t, "decide", id, "dismissed")
+	if code, out, _ = run(t, "review"); code != 0 || out != "" {
+		t.Errorf("dismissed: %d %q", code, out)
+	}
+	for _, args := range [][]string{{"decide"}, {"decide", id}, {"decide", id, "maybe"}, {"decide", "nope", "accepted"}, {"review", "a", "b"}} {
+		if code, _, _ := run(t, args...); code != 2 {
+			t.Errorf("%v: code = %d, want 2", args, code)
+		}
+	}
+	if err := os.WriteFile("a.md.fp", []byte("not json\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, _ := run(t, "review"); code != 65 {
+		t.Errorf("malformed sidecar: code = %d, want 65", code)
+	}
+}

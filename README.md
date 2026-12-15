@@ -13,8 +13,9 @@ a sentence that is hard to follow, a character whose voice has drifted, or a
 scene that contradicts an earlier one. You decide what stands.
 
 > **Status:** early design and scaffolding. The command can ingest Fountain and
-> Markdown manuscripts and list scenes, the story timeline and continuity
-> findings (`foulpapers help`). Nothing else works yet.
+> Markdown manuscripts, list scenes, the story timeline and continuity findings,
+> and review Markdown drafts for filler words (`foulpapers help`). Nothing else
+> works yet.
 
 ## What it is for
 
@@ -78,6 +79,8 @@ foulpapers ingest act1.fountain act2.fountain
 foulpapers scenes
 foulpapers timeline
 foulpapers check
+foulpapers review                         # list open findings
+foulpapers decide ID dismissed "my voice"   # or accepted
 ```
 
 ## Building
