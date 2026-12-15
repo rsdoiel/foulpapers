@@ -61,7 +61,7 @@ A terminal application for writing novels, novellas, screenplays, audio plays, s
 ## Software Requirements
 
 - Go >= 1.27.4
-- github.com/rsdoiel/knowledge >= 0.0.33
+- github.com/rsdoiel/knowledge >= 0.0.34
 - github.com/rsdoiel/fountain >= 1.0.5
 
 

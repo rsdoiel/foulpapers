@@ -3,7 +3,7 @@ module github.com/rsdoiel/foulpapers
 go 1.27.4
 
 require (
-	github.com/rsdoiel/knowledge v0.0.33
+	github.com/rsdoiel/knowledge v0.0.34
 	golang.org/x/text v0.44.0
 )
 

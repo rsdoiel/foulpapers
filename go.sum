@@ -16,8 +16,8 @@ github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
 github.com/rsdoiel/fountain v1.0.5 h1:vkCkaYB+fl2+aH+JzdlXm63cFHa+GbtlvzcHaja9oPU=
 github.com/rsdoiel/fountain v1.0.5/go.mod h1:qkYUtDgmynNKV2VBbeLOBurXM7JfnqRuZ3rqTW9jScA=
-github.com/rsdoiel/knowledge v0.0.33 h1:t4Vj2BA2UTdJGmu58uGpD++nm3Lk/skK/hVp8kDykPs=
-github.com/rsdoiel/knowledge v0.0.33/go.mod h1:NZG3K0hi6Jezi5Ey8ohwQNnIfcvCuX8q+5BZ4ne4rSY=
+github.com/rsdoiel/knowledge v0.0.34 h1:T6zeG3h4JuPUPFB8A4evzFbCiudTob+Yh8/kJJSKLoI=
+github.com/rsdoiel/knowledge v0.0.34/go.mod h1:uoq1juk4S+wrd76/ihF2RGiv1D+/JhRv0SSm4oL0w0Y=
 golang.org/x/mod v0.42.0 h1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg=
 golang.org/x/mod v0.42.0/go.mod h1:u5fzIrRInkL8MaO1cbRkUHT64v303YIT5KEqpNr7jRs=
 golang.org/x/sync v0.25.0 h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=
