@@ -33,6 +33,7 @@ Installing from source
 ### Required software
 
 - Go >= 1.27.5
+- hunspell and a dictionary, optional, for the spelling check
 
 ### Steps
 

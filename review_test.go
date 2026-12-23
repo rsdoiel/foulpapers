@@ -141,3 +141,24 @@ func TestFindings_UnderNarrowsToAFileOrDirectory(t *testing.T) {
 		t.Errorf("nested project: %v", err)
 	}
 }
+
+func TestFindings_SpellingUsesTheProjectWordList(t *testing.T) {
+	root := newWorkspace(t, "p")
+	write(t, filepath.Join(root, "p", "a.md"), "---\ndraft: true\n---\nDoiel recieved it.\n")
+	ws := openWorkspace(t, root)
+	if r := findings(t, ws); len(r.Items) != 2 || r.NoSpelling {
+		t.Fatalf("without a list: %+v", r)
+	}
+	write(t, filepath.Join(root, "p", WordList), "# names\nDoiel\n")
+	if r := findings(t, ws); len(r.Items) != 1 || r.Items[0].Message != "spelling: recieved" {
+		t.Errorf("with a list: %+v", r.Items)
+	}
+}
+
+func TestFindings_WithoutHunspellTheOtherChecksStillRun(t *testing.T) {
+	ws, _ := reviewing(t)
+	t.Setenv("PATH", t.TempDir())
+	if r := findings(t, ws); !r.NoSpelling || len(r.Items) != 1 {
+		t.Errorf("report = %+v", r)
+	}
+}

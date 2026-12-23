@@ -14,10 +14,10 @@ var checks = []struct {
 	{"repeated", Repeated},
 }
 
-/** Names lists the checks Check runs, as Finding.Check gives them.
+/** Names lists the checks, those Check runs and spelling, as Finding.Check gives them.
  *
  * Returns:
- *   []string — the check names, in the order Check runs them
+ *   []string — the check names, those Check runs first and in its order
  *
  * Example:
  *   fmt.Println(strings.Join(annotate.Names(), ", "))
@@ -27,10 +27,10 @@ func Names() []string {
 	for i, c := range checks {
 		names[i] = c.name
 	}
-	return names
+	return append(names, SpellingCheck)
 }
 
-/** Check runs every deterministic check over the sentences of one scene.
+/** Check runs every check that needs no other program over the sentences of one scene.
  *
  * Parameters:
  *   scene (string) — the file-relative scene id

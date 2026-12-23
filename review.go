@@ -8,6 +8,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -43,9 +44,31 @@ func (it Item) Open() bool { return it.State != annotate.Dismissed }
 
 /** Report is what Findings read and raised. */
 type Report struct {
-	Items    []Item
-	Skipped  int // Markdown files left out for their status
-	Fountain int // Fountain files, which have no checks yet
+	Items      []Item
+	Skipped    int  // Markdown files left out for their status
+	Fountain   int  // Fountain files, which have no checks yet
+	NoSpelling bool // hunspell is missing, so spelling was not checked
+}
+
+/** WordList is a file in a project's directory naming words the spelling check
+ * accepts there, one to a line. Blank lines and lines starting with # are
+ * ignored. It adds to the writer's own dictionaries and never replaces them.
+ */
+const WordList = "foulpapers.words"
+
+// knownWords reads a project's WordList, which need not exist.
+func (ws *Workspace) knownWords(project string) (map[string]bool, error) {
+	b, err := os.ReadFile(filepath.Join(ws.Root, filepath.FromSlash(project), WordList))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	known := map[string]bool{}
+	for _, line := range strings.Split(string(b), "\n") {
+		if w := strings.TrimSpace(line); w != "" && !strings.HasPrefix(w, "#") {
+			known[strings.ReplaceAll(w, "’", "'")] = true
+		}
+	}
+	return known, nil
 }
 
 /** Decided says what Decide wrote. */
@@ -155,7 +178,18 @@ func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
 		return r, err
 	}
 	r.Fountain = fountain
-	var ingest []string
+	known, err := ws.knownWords(project)
+	if err != nil {
+		return r, err
+	}
+	// read everything first: hunspell is slow to start, so it is asked once
+	type manuscript struct {
+		rel, full string
+		src       []byte
+		m         annotate.Manuscript
+	}
+	var reviewed []manuscript
+	var words []annotate.Sentence
 	for _, rel := range files {
 		full := filepath.Join(ws.Root, filepath.FromSlash(rel))
 		src, err := os.ReadFile(full)
@@ -167,6 +201,23 @@ func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
 			r.Skipped++
 			continue
 		}
+		reviewed = append(reviewed, manuscript{rel, full, src, m})
+		for _, sc := range m.Scenes {
+			words = append(words, sc.Sentences...)
+		}
+	}
+
+	ask := slices.DeleteFunc(annotate.Words(words), func(w string) bool { return known[w] })
+	bad, err := annotate.Misspelled(ask)
+	if errors.Is(err, annotate.ErrNoHunspell) {
+		r.NoSpelling = len(reviewed) > 0
+	} else if err != nil {
+		return r, err
+	}
+
+	var ingest []string
+	for _, file := range reviewed {
+		rel, full, src, m := file.rel, file.full, file.src, file.m
 		ingest = append(ingest, full)
 
 		// one finding per id: identical sentences with identical neighbours
@@ -174,7 +225,9 @@ func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
 		seen := map[string]bool{}
 		var found []annotate.Finding
 		for _, sc := range m.Scenes {
-			for _, f := range annotate.Check(sc.ID, sc.Sentences) {
+			raised := append(annotate.Check(sc.ID, sc.Sentences), annotate.Spelling(sc.ID, sc.Sentences, bad)...)
+			slices.SortStableFunc(raised, func(a, b annotate.Finding) int { return a.Start - b.Start })
+			for _, f := range raised {
 				if !seen[f.ID] {
 					seen[f.ID] = true
 					found = append(found, f)

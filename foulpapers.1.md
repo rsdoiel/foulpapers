@@ -79,6 +79,9 @@ clarity [PATH]
 : list the open findings on whether a reader can follow a sentence: latin,
   length and repeated
 
+spelling [PATH]
+: list the words hunspell does not know
+
 filler [PATH], latin [PATH], length [PATH], repeated [PATH]
 : list the open findings of one check
 
@@ -116,6 +119,6 @@ out inside a project.
 # SEE ALSO
 
 foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
-foulpapers help check, foulpapers help review, foulpapers help clarity, foulpapers help filler, foulpapers help latin,
+foulpapers help check, foulpapers help review, foulpapers help clarity, foulpapers help spelling, foulpapers help filler, foulpapers help latin,
 foulpapers help length, foulpapers help repeated, foulpapers help decide
 

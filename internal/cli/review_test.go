@@ -133,3 +133,27 @@ func TestEveryCheckHasAVerb(t *testing.T) {
 		}
 	}
 }
+
+func TestSpelling(t *testing.T) {
+	root := writing(t)
+	run(t, "init")
+	text := "---\ndraft: true\n---\nIt was very managable.\n"
+	if err := os.WriteFile(filepath.Join(root, "the-fire", "a.md"), []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ := run(t, "spelling", "the-fire")
+	if code != 1 || !strings.Contains(out, "spelling: managable") || strings.Contains(out, "filler") {
+		t.Errorf("spelling = %d %q", code, out)
+	}
+	t.Setenv("PATH", t.TempDir())
+	const skipped = "hunspell is not installed"
+	if code, _, errOut := run(t, "spelling", "the-fire"); code != 66 || !strings.Contains(errOut, skipped) {
+		t.Errorf("spelling without hunspell = %d %q", code, errOut)
+	}
+	if code, _, errOut := run(t, "review", "the-fire"); code != 1 || strings.Count(errOut, skipped) != 1 {
+		t.Errorf("review without hunspell = %d %q", code, errOut)
+	}
+	if _, _, errOut := run(t, "filler", "the-fire"); strings.Contains(errOut, skipped) {
+		t.Errorf("filler should not mention hunspell: %q", errOut)
+	}
+}

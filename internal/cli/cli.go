@@ -45,6 +45,7 @@ var verbHelp = map[string]string{
 	"filler":   checkHelpText("filler", "filler words", "very, really, just, actually, quite and basically"),
 	"latin":    checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
 	"length":   checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
+	"spelling": SpellingHelpText,
 	"repeated": checkHelpText("repeated", "repeated words", "a word of four letters or more used three or more times in one sentence;\ncommon words such as \"that\" and \"with\" do not count"),
 	"decide":   DecideHelpText,
 }
@@ -287,6 +288,14 @@ func runReview(ws *foulpapers.Workspace, checks []string, args []string, stdout,
 		}
 		fmt.Fprintf(stdout, "%s %s:%d %s %s%s\n", it.ID, it.Path, it.Line, it.Check, it.Message, state)
 		fmt.Fprintf(stdout, "    %s\n", it.Text)
+	}
+	missed := r.NoSpelling && (len(checks) == 0 || slices.Contains(checks, annotate.SpellingCheck))
+	if missed {
+		fmt.Fprintf(stderr, "spelling not checked: %v\n", annotate.ErrNoHunspell)
+		// asked for spelling alone, nothing was checked: that is not a pass
+		if len(checks) == 1 {
+			code = ExitNoInput
+		}
 	}
 	if r.Skipped > 0 {
 		fmt.Fprintf(stderr, "not reviewed for their status: %d Markdown file(s)\n", r.Skipped)

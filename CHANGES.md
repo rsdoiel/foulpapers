@@ -11,6 +11,8 @@
 - **`filler`, `latin`, `length` and `repeated`** list the findings of one check. They and `review` take an optional
   `PATH`: a project, or a directory or file in one.
 - **`foulpapers clarity [PATH]`** lists the `latin`, `length` and `repeated` findings together.
+- **`foulpapers spelling [PATH]`** lists the words `hunspell` does not know. `review` includes it. A project can list
+  its own words in `foulpapers.words`. `hunspell` is optional.
 
 ## v0.0.1 — 2026-10-20
 

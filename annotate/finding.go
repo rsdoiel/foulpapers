@@ -79,6 +79,12 @@ type Resolution struct {
 	Orphans []Decision
 }
 
+// sameRule reports whether a decision could be about a finding at all: the same
+// check, and for a check of single words the same word.
+func sameRule(f Finding, d Decision) bool {
+	return f.Check == d.Check && f.Anchor.W == d.Anchor.W
+}
+
 /** Resolve attaches the writer's decisions to the findings raised now, in the
  * order DR-0001 gives. Only a finding from the same check can take a decision,
  * and a finding takes at most one. Every decision is tried at one step before
@@ -143,7 +149,7 @@ func Resolve(findings []Finding, current map[string]Decision) Resolution {
 			continue
 		}
 		for i, f := range findings {
-			if !taken[i] && f.Check == d.Check && f.Anchor.S == d.Anchor.S &&
+			if !taken[i] && sameRule(f, d) && f.Anchor.S == d.Anchor.S &&
 				FindingID(d.Check, d.Anchor, f.Scene) == d.ID {
 				attach(d, i, Attached)
 				break
@@ -156,7 +162,7 @@ func Resolve(findings []Finding, current map[string]Decision) Resolution {
 			continue
 		}
 		for i, f := range findings {
-			if !taken[i] && f.Check == d.Check && f.Anchor.C == d.Anchor.C && f.Anchor.S != d.Anchor.S {
+			if !taken[i] && sameRule(f, d) && f.Anchor.C == d.Anchor.C && f.Anchor.S != d.Anchor.S {
 				attach(d, i, Drifted)
 				break
 			}
@@ -169,7 +175,7 @@ func Resolve(findings []Finding, current map[string]Decision) Resolution {
 		}
 		var hits []int
 		for i, f := range findings {
-			if f.Check == d.Check && f.Anchor.S == d.Anchor.S {
+			if sameRule(f, d) && f.Anchor.S == d.Anchor.S {
 				hits = append(hits, i)
 			}
 		}

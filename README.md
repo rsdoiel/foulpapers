@@ -14,7 +14,7 @@ scene that contradicts an earlier one. You decide what stands.
 
 > **Status:** early design and scaffolding. The command can ingest Fountain and
 > Markdown manuscripts, list scenes, the story timeline and continuity findings,
-> and review Markdown drafts for filler words, Latin abbreviations, long sentences and repeated words (`foulpapers help`). Nothing else
+> and review Markdown drafts for filler words, Latin abbreviations, long sentences, repeated words and spelling (`foulpapers help`). Nothing else
 > works yet.
 
 ## What it is for
@@ -81,6 +81,7 @@ foulpapers timeline
 foulpapers check
 foulpapers review                         # list open findings
 foulpapers clarity                        # what makes a sentence hard to follow
+foulpapers spelling                       # needs hunspell; names go in foulpapers.words
 foulpapers length                         # only long sentences
 foulpapers filler chapter1.md             # one check, one file
 foulpapers decide ID dismissed "my voice"   # or accepted

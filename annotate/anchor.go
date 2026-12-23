@@ -11,7 +11,8 @@ import (
 
 /** Anchor ties a decision to a sentence. S hashes the flagged sentence and C
  * hashes the sentences either side of it, so a decision can find its sentence
- * again after the text around it has moved.
+ * again after the text around it has moved. W also hashes the flagged word
+ * when a check can flag several words of one sentence.
  *
  * Example:
  *   a := annotate.Anchor{S: annotate.SentenceHash("It was done."), C: annotate.ContextHash("Before.", "After.")}
@@ -19,6 +20,7 @@ import (
 type Anchor struct {
 	S string `json:"s"`
 	C string `json:"c"`
+	W string `json:"w,omitempty"` // the flagged word, for a check of single words
 }
 
 var (
@@ -109,5 +111,9 @@ func ContextHash(prev, next string) string {
  *   id := annotate.FindingID("passive", anchor, "scene-3")
  */
 func FindingID(check string, a Anchor, scene string) string {
-	return shortHash(check + "\x00" + a.S + "\x00" + a.C + "\x00" + scene)
+	key := check + "\x00" + a.S + "\x00" + a.C + "\x00" + scene
+	if a.W != "" {
+		key += "\x00" + a.W
+	}
+	return shortHash(key)
 }

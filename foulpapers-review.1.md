@@ -27,6 +27,9 @@ latin
 length
 : a sentence of more than 35 words, not counting inline code
 
+spelling
+: a word hunspell does not know; see foulpapers help spelling
+
 repeated
 : a word of four letters or more used three or more times in one sentence;
   common words such as "that" and "with" do not count
