@@ -62,6 +62,14 @@ func blank(b []byte) {
 	}
 }
 
+// closesFence reports whether line closes the block opened by fence: the same
+// mark, at least as long, indented at most three spaces, with nothing after it.
+func closesFence(line, fence string) bool {
+	mark := fenceLine.FindString(line)
+	return strings.HasPrefix(strings.TrimLeft(mark, " "), fence) &&
+		strings.TrimSpace(line[len(mark):]) == ""
+}
+
 func statusOf(front []byte) string {
 	var m map[string]any
 	// front matter that cannot be read is still front matter
@@ -146,7 +154,7 @@ func Markdown(src []byte) Manuscript {
 		skip := false
 		switch {
 		case fence != "":
-			if strings.HasPrefix(trimmed, fence) {
+			if closesFence(line, fence) {
 				fence = ""
 			}
 			skip = true

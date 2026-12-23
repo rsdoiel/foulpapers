@@ -15,6 +15,11 @@
   its own words in `foulpapers.words`. `hunspell` is optional.
 - **`foulpapers voice FILE`** sets a file's measures beside the usual range of the project's published pieces.
 
+### Fixed
+
+- A fenced code block no longer ends at an indented mark, or at one with text after it, so code is not checked as
+  prose and the prose after the block is not skipped.
+
 ## v0.0.1 — 2026-10-20
 
 First working command. Pre-release.
