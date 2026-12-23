@@ -15,6 +15,9 @@
   its own words in `foulpapers.words`. `hunspell` is optional.
 - **`foulpapers voice FILE`** sets a file's measures beside the usual range of the project's published pieces.
 
+- **`foulpapers complexity [PATH]`** lists sentences with three or more joining words. `review` and `clarity`
+  include it.
+
 ### Fixed
 
 - A fenced code block no longer ends at an indented mark, or at one with text after it, so code is not checked as

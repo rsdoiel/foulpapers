@@ -21,27 +21,28 @@ const appName = "foulpapers"
 
 // verbHelp maps each verb to its help page.
 var verbHelp = map[string]string{
-	"init":     InitHelpText,
-	"new":      NewHelpText,
-	"ingest":   IngestHelpText,
-	"scenes":   ScenesHelpText,
-	"timeline": TimelineHelpText,
-	"check":    CheckHelpText,
-	"review":   ReviewHelpText,
-	"clarity":  ClarityHelpText,
-	"filler":   checkHelpText("filler", "filler words", "very, really, just, actually, quite and basically"),
-	"latin":    checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
-	"length":   checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
-	"passive":  checkHelpText("passive", "passive voice", "a form of \"be\" followed by a past participle, as in \"was written\". It goes by\nword forms, not grammar, so it flags some adjectives and misses a passive\nformed with \"get\""),
-	"spelling": SpellingHelpText,
-	"voice":    VoiceHelpText,
-	"repeated": checkHelpText("repeated", "repeated words", "a word of four letters or more used three or more times in one sentence;\ncommon words such as \"that\" and \"with\" do not count"),
-	"decide":   DecideHelpText,
+	"init":       InitHelpText,
+	"new":        NewHelpText,
+	"ingest":     IngestHelpText,
+	"scenes":     ScenesHelpText,
+	"timeline":   TimelineHelpText,
+	"check":      CheckHelpText,
+	"review":     ReviewHelpText,
+	"clarity":    ClarityHelpText,
+	"complexity": checkHelpText("complexity", "complex sentences", "a sentence with three or more places where a clause is joined on: words\nsuch as \"if\", \"because\", \"which\" and \"but\", semicolons, and \"and\", \"or\"\nor \"so\" before a pronoun. It goes by word lists, not grammar, so it misses a\nclause joined by \"that\""),
+	"filler":     checkHelpText("filler", "filler words", "very, really, just, actually, quite and basically"),
+	"latin":      checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
+	"length":     checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
+	"passive":    checkHelpText("passive", "passive voice", "a form of \"be\" followed by a past participle, as in \"was written\". It goes by\nword forms, not grammar, so it flags some adjectives and misses a passive\nformed with \"get\""),
+	"spelling":   SpellingHelpText,
+	"voice":      VoiceHelpText,
+	"repeated":   checkHelpText("repeated", "repeated words", "a word of four letters or more used three or more times in one sentence;\ncommon words such as \"that\" and \"with\" do not count"),
+	"decide":     DecideHelpText,
 }
 
 // checkGroups are the verbs that list several checks at once.
 var checkGroups = map[string][]string{
-	"clarity": {"latin", "length", "passive", "repeated"},
+	"clarity": {"complexity", "latin", "length", "passive", "repeated"},
 }
 
 // standardOptions are the options every program of the workspace accepts.

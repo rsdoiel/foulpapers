@@ -8,6 +8,7 @@ var checks = []struct {
 	name string
 	run  func(scene string, sentences []Sentence) []Finding
 }{
+	{"complexity", Complexity},
 	{"filler", Filler},
 	{"latin", Latin},
 	{"length", Length},

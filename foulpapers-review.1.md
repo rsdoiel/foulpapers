@@ -24,6 +24,9 @@ filler
 latin
 : e.g., i.e., etc., cf. and viz., each to be cut or moved to a note
 
+complexity
+: a sentence with three or more joining words, as "if", "which" and "but"
+
 length
 : a sentence of more than 35 words, not counting inline code
 
@@ -50,8 +53,9 @@ edited is listed again, marked [drifted].
 PATH is a project, or a directory or file in one, as seen from the current
 directory. Without it the whole of the project you are in is reviewed.
 
-To work through one kind of finding at a time use foulpapers filler, latin,
-length, passive or repeated, or foulpapers clarity for the last four together.
+To work through one kind of finding at a time use foulpapers filler,
+complexity, latin, length, passive or repeated, or foulpapers clarity for the
+last five together.
 
 # EXIT STATUS
 
