@@ -96,6 +96,7 @@ verb-help: $(PROGRAMS)
 	@for verb in $(VERBS); do \
 		./bin/foulpapers $$verb -help >foulpapers-$$verb.1.md; \
 	done
+	@./bin/foulpapers help index >foulpapers-index.1.md
 
 $(MAN_PAGES): .FORCE
 	mkdir -p man/man1
@@ -246,7 +247,7 @@ check-go-version: .FORCE
 	if [ $$FAIL -ne 0 ]; then exit 1; fi; \
 	echo "check-go-version: Go $$GM is consistent"
 
-# check-committed (workspace DR-0012) makes a release come from one known commit:
+# check-committed makes a release come from one known commit:
 # it fails when tracked files have uncommitted changes, or when HEAD is not the
 # tip of the branch on origin (unpushed, or behind). Untracked files (bin/, dist/,
 # man/) are ignored, as git ignores them. It writes nothing.
@@ -271,7 +272,7 @@ check-committed: .FORCE
 #   - releaseNotes are the same as the last tag's (not written for this release),
 #   - softwareRequirements names a github.com/rsdoiel module at a version go.mod does not require,
 #   - the Go version policy fails (check-go-version),
-#   - the tree is not committed and pushed (check-committed, workspace DR-0012).
+#   - the tree is not committed and pushed (check-committed).
 check-release: .FORCE
 	@FAIL=0; V="$(VERSION)"; TODAY="$$(date +%Y-%m-%d)"; \
 	bad() { echo "check-release: $$1"; FAIL=1; }; \

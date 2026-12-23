@@ -16,7 +16,7 @@ type Scene struct {
 	Sentences []Sentence
 }
 
-/** Manuscript is what the checks read from a file: its inferred status (DR-0002)
+/** Manuscript is what the checks read from a file: its inferred status
  * and its prose. Sentence offsets are into the file as read.
  */
 type Manuscript struct {
@@ -88,7 +88,7 @@ func statusOf(front []byte) string {
 
 /** Markdown reads a Markdown manuscript. Front matter, headings, fenced and
  * indented code, include lines, HTML comments and tags, link targets and URLs
- * are left out (DR-0003); an empty link target stays, for Links to see. Each paragraph, list item and quoted line starts its
+ * are left out; an empty link target stays, for Links to see. Each paragraph, list item and quoted line starts its
  * own sentence.
  *
  * Parameters:

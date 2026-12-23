@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>foulpapers init — make the current directory a workspace</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>foulpapers init</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>Creates the knowledge database (agents/knowledge.db) in the current
+directory, making it the workspace for all of the writer’s projects. The
+projects are directories with a foulpapers.yaml beneath it. Run it
+once.</p>
+<p>A fresh clone of a workspace holds agents/knowledge.jsonl but no
+database. Do not run init there. Build the database with “kb import -in
+agents/knowledge.jsonl”; until then every verb exits 66 and says so.</p>
+<h1 id="exit-status">EXIT STATUS</h1>
+<p>0, 2 and 70 as in foulpapers(1); 73 when the directory is already
+inside a workspace.</p>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>

@@ -55,7 +55,7 @@ func orphansOf(sidecar string, orphans, all []annotate.Decision, noSpelling bool
 
 /** Orphans lists the project's decisions that no finding takes any more: the
  * sentence was deleted or rewritten, the fix was made, or the manuscript is
- * gone (DR-0001). A decision that a later one replaced is left out, as are
+ * gone. A decision that a later one replaced is left out, as are
  * those of a manuscript that is not reviewed for its status. Nothing is changed.
  *
  * Parameters:

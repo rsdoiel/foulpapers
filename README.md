@@ -12,26 +12,33 @@ tool lives between the two. It marks the margin of your draft, pointing out
 a sentence that is hard to follow, a character whose voice has drifted, or a
 scene that contradicts an earlier one. You decide what stands.
 
-> **Status:** early design and scaffolding. The command can ingest Fountain and
-> Markdown manuscripts, list scenes, the story timeline and continuity findings,
-> and review Markdown drafts for filler words, Latin abbreviations, long and complex sentences, passive voice, repeated and doubled words, empty links, and spelling (`foulpapers help`). Nothing else
-> works yet.
+> **Status:** version 0.0.1 is a pre-release. The command line works; the
+> terminal interface and the other things under "Planned" are not built.
 
-## What it is for
+## What it does now
+
+- Reviews Markdown drafts for filler words, Latin abbreviations, long and
+  complex sentences, passive voice, repeated and doubled words, empty links and
+  spelling.
+- Remembers what you decide. A finding you dismiss stays dismissed, in a `.fp`
+  file beside the manuscript, until you edit the sentence.
+- Sets a draft's measures beside those of your published writing.
+- Indexes Fountain and Markdown manuscripts and lists scenes, the story
+  timeline and continuity findings. The editorial checks do not read Fountain
+  yet.
+
+Foul Papers never edits your manuscript files. The checks are fixed rules, not
+a language model, apart from spelling, which runs `hunspell`.
+
+## Planned
 
 - A Scrivener-like working surface in the terminal: a binder, a corkboard of
-  scene cards, an inspector, and a timeline.
-- Story structure as data: scenes, characters, places, themes, and story
-  time kept separate from narrative order. Timelines can be fuzzy for
-  fiction ("before the war") or approximate to precise for non-fiction
-  ("circa 1890", "1969-10-29").
-- Editorial review in passes: clarity, voice, structure, continuity. Cheap
-  deterministic checks do most of the work. A small local language model
-  handles narrow questions one unit at a time.
-- Findings, not rewrites. Every finding is a proposal that you accept or
-  dismiss. Foul Papers never edits your manuscript files.
-- Eventually, compiling a manuscript into a fair copy in Markdown or
-  Fountain.
+  scene cards, an inspector and a timeline.
+- Story structure as data: scenes, characters, places, themes, and story time
+  kept separate from narrative order, with fuzzy or approximate dates.
+- Review in passes for structure and continuity, with a small local language
+  model handling narrow questions one unit at a time.
+- Compiling a manuscript into a fair copy in Markdown or Fountain.
 
 ## Principles
 
@@ -47,11 +54,7 @@ scene that contradicts an earlier one. You decide what stands.
 ## Built on knowledge
 
 Foul Papers builds on [knowledge](https://github.com/rsdoiel/knowledge), the
-SQLite-backed knowledge base behind the `kb` command and terminal interface,
-and on an embedded editorial agent exposed from Harvey as an importable
-module. The design brief (architecture, story model, editorial passes, dialogue
-attribution and phasing) is kept in the Laboratory workspace under
-`agents/projects/foulpapers/design/`.
+SQLite-backed knowledge base behind the `kb` command and terminal interface.
 
 ## Workspace and projects
 
@@ -86,9 +89,22 @@ foulpapers voice draft.md                 # how a draft differs from what you ha
 foulpapers length                         # only long sentences
 foulpapers passive                        # only passive voice
 foulpapers complexity                     # only sentences with many clauses
+foulpapers doubled                        # only words written twice
+foulpapers links                          # only links with no target
 foulpapers filler chapter1.md             # one check, one file
 foulpapers decide ID dismissed "my voice"   # or accepted
 ```
+
+## Which drafts are reviewed
+
+`review` reads a Markdown file only when its status is `draft`, `revising`,
+`unpublished` or `final`. A `status` key in the front matter wins. Without one,
+`draft: true` means draft, a `pubDate` or `datePublished` means published, and
+any other front matter means unpublished. **A file with no front matter is not
+reviewed.** The number of files left out is printed at the end.
+
+`foulpapers check` also lists decisions that no finding takes any more, such as
+one about a sentence you have since removed.
 
 ## Building
 

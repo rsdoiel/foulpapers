@@ -13,7 +13,7 @@ import (
 	"github.com/rsdoiel/foulpapers/annotate"
 )
 
-// Exit codes, per workspace DR-0003. 78 (config) is not used: nothing is read
+// Exit codes. 78 (config) is not used: nothing is read
 // from a configuration file.
 const (
 	ExitOK           = 0

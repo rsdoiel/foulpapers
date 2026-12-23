@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>foulpapers check — report continuity problems and unmatched
+decisions</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>foulpapers check [PROJECT]</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>Reports problems in the project’s story data: unnumbered scenes,
+contradictory or unresolvable times, unknown references and similar. The
+report is advisory and changes nothing. It prints one finding per line
+and exits 1 when there is any, 0 when there is none.</p>
+<p>It also lists each orphan-decision: one recorded by “foulpapers
+decide” that no finding takes any more, because the sentence was deleted
+or rewritten, the fix was made, or the manuscript is gone. The line
+names the sidecar, the decision, its check, ID, date and note. Orphans
+do not change the exit status, and the decisions stay in their .fp
+files.</p>
+<p>PROJECT is a directory name in the workspace. Inside a project it may
+be left out.</p>
+<h1 id="exit-status">EXIT STATUS</h1>
+<p>0, 1, 2, 66 and 70 as in foulpapers(1).</p>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>

@@ -134,6 +134,11 @@ func runHelp(args []string, stdout, stderr io.Writer) int {
 			helpPage(stdout, HelpText)
 			return ExitOK
 		}
+		// index is a topic and not a verb
+		if args[0] == "index" {
+			helpPage(stdout, IndexHelpText)
+			return ExitOK
+		}
 		if text, ok := verbHelp[args[0]]; ok {
 			helpPage(stdout, text)
 			return ExitOK

@@ -43,7 +43,7 @@ func TestSplit(t *testing.T) {
 		{"title before a name", "Ask Dr. deVries today.", []string{"Ask Dr. deVries today."}},
 		{"all lowercase name continues", "I ran it. npm failed.", []string{"I ran it. npm failed."}},
 
-		// the author's Latin abbreviations (DR-0003)
+		// the author's Latin abbreviations
 		{"e.g. mid sentence", "Use a tool, e.g. a linter, early. Then rest.", []string{"Use a tool, e.g. a linter, early.", "Then rest."}},
 		{"i.e. before capital", "It is fast, i.e. Fast enough. Done.", []string{"It is fast, i.e. Fast enough.", "Done."}},
 		{"cf. and viz.", "Compare cf. Smith and viz. Jones. Next.", []string{"Compare cf. Smith and viz. Jones.", "Next."}},

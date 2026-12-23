@@ -26,7 +26,7 @@ keywords:
   - CLI
   - TUI
 
-
+date_released: 2026-12-23
 ---
 
 About this software
@@ -34,7 +34,7 @@ About this software
 
 ## foulpapers 0.0.1
 
-Pre-release. The foulpapers command can ingest Fountain and Markdown manuscripts and list scenes, the story timeline and continuity findings.
+First release, a pre-release. Reviews Markdown drafts for filler words, Latin abbreviations, long and complex sentences, passive voice, repeated and doubled words, empty links and spelling; records your decisions beside each file; compares a draft with your published writing; and lists scenes, the story timeline and continuity findings for Fountain and Markdown manuscripts.
 
 ## Authors
 
@@ -69,6 +69,7 @@ A terminal application for writing novels, novellas, screenplays, audio plays, s
 
 - CMTools >= 0.0.46
 - Pandoc >= 3.9
+- hunspell and a dictionary, for the spelling check
 - GNU Make >= 3
 
 

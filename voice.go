@@ -48,7 +48,7 @@ type VoiceReport struct {
 func (r VoiceReport) HasRange() bool { return r.Pieces >= r.Needed }
 
 /** Voice measures a Markdown file and sets it beside the usual range of the
- * other published pieces in its project (DR-0004). It raises no findings and
+ * other published pieces in its project. It raises no findings and
  * changes nothing.
  *
  * Parameters:

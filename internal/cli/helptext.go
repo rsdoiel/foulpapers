@@ -16,7 +16,7 @@ const HelpText = `%{app_name}(1) user manual | version {version} {release_hash}
 
 {app_name} VERB [PARAMETERS...]
 
-{app_name} help [VERB]
+{app_name} help [TOPIC]
 
 {app_name} version
 
@@ -24,11 +24,14 @@ const HelpText = `%{app_name}(1) user manual | version {version} {release_hash}
 
 # DESCRIPTION
 
-{app_name} indexes a manuscript written in Fountain or Markdown and reports on
-its story structure: scenes, story time kept separate from narrative order, and
+{app_name} is an editorial assistant for a writer. It reviews Markdown drafts
+for wordiness, hard-to-follow sentences, doubled words, empty links and
+spelling, and records what you decide about each finding. It also indexes
+manuscripts written in Fountain or Markdown and reports on their story
+structure: scenes, story time kept separate from narrative order, and
 continuity problems. It annotates; it does not author. The manuscript files are
-the source of truth and the knowledge database under the work's directory is a
-derived index.
+the source of truth and the knowledge database in the workspace is a derived
+index. The editorial checks do not read Fountain yet.
 
 # WORKSPACE AND PROJECTS
 
@@ -61,8 +64,9 @@ Each is accepted with one or two dashes: -help and --help are the same option.
 
 # VERBS
 
-help [VERB]
-: display this page, or a verb's page, as -help does
+help [TOPIC]
+: display this page, or a verb's page, as -help does; "help index" lists the
+  topics
 
 version
 : display the version, as -version does
@@ -156,10 +160,87 @@ Any verb may also exit 70, 74, 75 or 77.
 
 # SEE ALSO
 
-{app_name} help init, {app_name} help new, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
+{app_name} help index, {app_name} help init, {app_name} help new, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
 {app_name} help check, {app_name} help review, {app_name} help clarity, {app_name} help spelling, {app_name} help voice, {app_name} help complexity, {app_name} help doubled, {app_name} help filler, {app_name} help latin,
 {app_name} help length, {app_name} help links, {app_name} help passive, {app_name} help repeated,
 {app_name} help decide
+
+`
+
+// IndexHelpText is the foulpapers-index(1) page, the list of help topics.
+const IndexHelpText = `%{app_name}-index(1) user manual | version {version} {release_hash}
+% R. S. Doiel
+% {release_date}
+
+# NAME
+
+{app_name} index — list the help topics
+
+# SYNOPSIS
+
+{app_name} help TOPIC
+
+# TOPICS
+
+index
+: this list
+
+init
+: making a directory a workspace
+
+new
+: making a directory a project
+
+ingest
+: indexing manuscript files
+
+scenes
+: a project's scenes in manuscript order
+
+timeline
+: a project's scenes in story time
+
+check
+: continuity problems and unmatched decisions
+
+review
+: the open findings of the editorial checks
+
+clarity
+: what makes a sentence hard to follow
+
+spelling
+: the words hunspell does not know
+
+voice
+: a file set beside your published writing
+
+complexity
+: sentences with many joined clauses
+
+doubled
+: words written twice in a row
+
+filler
+: filler words
+
+latin
+: Latin abbreviations
+
+length
+: long sentences
+
+links
+: links with no target
+
+passive
+: passive voice
+
+repeated
+: words used over and over in a sentence
+
+decide
+: recording your decision about a finding
 
 `
 

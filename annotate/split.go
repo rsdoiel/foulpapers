@@ -74,7 +74,7 @@ func namedSmall(text string) bool {
 }
 
 /** Split divides prose into sentences with a small rule set rather than a
- * model (DR-0003). A sentence ends at ., ! or ? (with any closing quote or
+ * model. A sentence ends at ., ! or ? (with any closing quote or
  * bracket) followed by space and then anything but a lowercase letter, so a
  * dialogue tag ("Stop!" he said.) stays with its quotation. A lowercase word
  * with a capital inside it, as "macOS", is a name and may start a sentence. A full stop after

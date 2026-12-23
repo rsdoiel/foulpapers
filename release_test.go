@@ -26,7 +26,7 @@ import (
 	"testing"
 )
 
-// These tests run release.bash (workspace DR-0013) in a scratch repository
+// These tests run release.bash in a scratch repository
 // with a bare origin and a stand-in for the gh command. The stand-in serves
 // the release JSON it finds in $FAKE_GH_VIEW (exit 1 when there is none) and
 // appends every call to $FAKE_GH_LOG, so nothing reaches GitHub.

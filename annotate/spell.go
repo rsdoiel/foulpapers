@@ -19,7 +19,7 @@ const SpellingCheck = "spelling"
 var ErrHunspell = errors.New("hunspell failed")
 
 /** ErrNoHunspell is returned by Misspelled when hunspell is not on the PATH.
- * Spelling is optional, so callers report it and carry on (DR-0003).
+ * Spelling is optional, so callers report it and carry on.
  */
 var ErrNoHunspell = errors.New("hunspell is not installed")
 
@@ -78,7 +78,7 @@ func Words(sentences []Sentence) []string {
 }
 
 /** Misspelled asks hunspell which of the words it does not know. The writer's
- * own dictionary settings and personal word list apply (DR-0003).
+ * own dictionary settings and personal word list apply.
  *
  * Parameters:
  *   list ([]string) — the words to ask about

@@ -3,7 +3,7 @@ package annotate
 import "sort"
 
 // checks are the deterministic checks in the order their findings are listed
-// when two flag the same sentence (DR-0003).
+// when two flag the same sentence.
 var checks = []struct {
 	name string
 	run  func(scene string, sentences []Sentence) []Finding

@@ -1,6 +1,6 @@
-%foulpapers(1) user manual | version 0.0.1 76e8c13
+%foulpapers(1) user manual | version 0.0.1 774069b
 % R. S. Doiel
-% 2026-10-20
+% 2026-12-23
 
 # NAME
 
@@ -12,7 +12,7 @@ foulpapers [-h|-help] [-l|-license] [-v|-version]
 
 foulpapers VERB [PARAMETERS...]
 
-foulpapers help [VERB]
+foulpapers help [TOPIC]
 
 foulpapers version
 
@@ -20,11 +20,14 @@ foulpapers license
 
 # DESCRIPTION
 
-foulpapers indexes a manuscript written in Fountain or Markdown and reports on
-its story structure: scenes, story time kept separate from narrative order, and
+foulpapers is an editorial assistant for a writer. It reviews Markdown drafts
+for wordiness, hard-to-follow sentences, doubled words, empty links and
+spelling, and records what you decide about each finding. It also indexes
+manuscripts written in Fountain or Markdown and reports on their story
+structure: scenes, story time kept separate from narrative order, and
 continuity problems. It annotates; it does not author. The manuscript files are
-the source of truth and the knowledge database under the work's directory is a
-derived index.
+the source of truth and the knowledge database in the workspace is a derived
+index. The editorial checks do not read Fountain yet.
 
 # WORKSPACE AND PROJECTS
 
@@ -57,8 +60,9 @@ Each is accepted with one or two dashes: -help and --help are the same option.
 
 # VERBS
 
-help [VERB]
-: display this page, or a verb's page, as -help does
+help [TOPIC]
+: display this page, or a verb's page, as -help does; "help index" lists the
+  topics
 
 version
 : display the version, as -version does
@@ -152,7 +156,7 @@ Any verb may also exit 70, 74, 75 or 77.
 
 # SEE ALSO
 
-foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
+foulpapers help index, foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
 foulpapers help check, foulpapers help review, foulpapers help clarity, foulpapers help spelling, foulpapers help voice, foulpapers help complexity, foulpapers help doubled, foulpapers help filler, foulpapers help latin,
 foulpapers help length, foulpapers help links, foulpapers help passive, foulpapers help repeated,
 foulpapers help decide

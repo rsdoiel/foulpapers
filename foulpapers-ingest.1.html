@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>foulpapers ingest — index manuscript files</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>foulpapers ingest FILE…</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>Indexes each Fountain or Markdown FILE into the project it lives in:
+the nearest directory above it, beneath the workspace, that holds a
+foulpapers.yaml. A file is stored under its path relative to the
+workspace, so the index stays valid when the workspace sits elsewhere.
+An unchanged file is skipped but its story events are still rebuilt.
+Every file is tried; the first failure, in command line order, decides
+the exit status, and the number of files that failed is reported.
+Warnings about story metadata that was not understood are written to
+standard error.</p>
+<h1 id="exit-status">EXIT STATUS</h1>
+<p>0, 2, 66 and 70 as in foulpapers(1).</p>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>

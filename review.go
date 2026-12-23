@@ -159,8 +159,7 @@ func walkDir(top string, visit func(string, fs.DirEntry) error) error {
 }
 
 /** Findings ingests the project's manuscripts, runs the checks on them and
- * applies each sidecar. Only Markdown with a reviewable status is read
- * (DR-0002).
+ * applies each sidecar. Only Markdown with a reviewable status is read.
  *
  * Parameters:
  *   project (string)    — the project name
@@ -281,7 +280,7 @@ func (ws *Workspace) raise(project string, under ...string) (Report, []string, e
  * its manuscript. An identical sentence in another manuscript raises a finding
  * with the same id, so the decision is recorded for every manuscript that
  * raises it. The first sidecar in a project also adds the union merge line
- * to the project's .gitattributes (DR-0001).
+ * to the project's .gitattributes.
  *
  * Parameters:
  *   project  (string) — the project name

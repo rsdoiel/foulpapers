@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>foulpapers new — make a directory a project</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>foulpapers new [DIR]</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>Writes a foulpapers.yaml in DIR, which makes it a project. DIR is the
+current directory when left out, and is created when it does not exist.
+It must lie beneath the workspace, which is found from the current
+directory. A project may sit inside another; a file belongs to the
+nearest one. An existing foulpapers.yaml is never overwritten.</p>
+<h1 id="exit-status">EXIT STATUS</h1>
+<p>0, 66 and 70 as in foulpapers(1); 2 when DIR is the workspace itself
+or lies outside it; 73 when DIR is already a project or is a file.</p>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>

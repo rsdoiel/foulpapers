@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="changes">Changes</h1>
+<h2 id="v0.0.1-2026-12-23">v0.0.1 — 2026-12-23</h2>
+<p>First release. Pre-release.</p>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>The workspace model.</strong> A workspace is a directory
+holding one knowledge database (<code>agents/knowledge.db</code>) shared
+by all projects. A project is any directory beneath it holding a
+<code>foulpapers.yaml</code>. Version control is not assumed.</li>
+<li><strong><code>foulpapers init</code>, <code>new</code>,
+<code>ingest</code>, <code>scenes</code>, <code>timeline</code> and
+<code>check</code></strong>, over <code>knowledge</code> v0.0.34.
+<code>check</code> reports continuity problems, and lists decisions that
+no finding takes any more.</li>
+<li><strong><code>foulpapers review [PATH]</code></strong> lists the
+open findings of the editorial checks on Markdown drafts: filler words,
+Latin abbreviations, sentences over 35 words, sentences with three or
+more joining words, passive voice, words repeated or written twice,
+links with no target, and spelling.</li>
+<li><strong>One verb for each check:</strong> <code>complexity</code>,
+<code>doubled</code>, <code>filler</code>, <code>latin</code>,
+<code>length</code>, <code>links</code>, <code>passive</code>,
+<code>repeated</code> and <code>spelling</code>.
+<strong><code>clarity</code></strong> lists <code>complexity</code>,
+<code>doubled</code>, <code>latin</code>, <code>length</code>,
+<code>passive</code> and <code>repeated</code> together.</li>
+<li><strong><code>foulpapers decide</code></strong> records your
+decision about a finding in a <code>.fp</code> file beside its
+manuscript.</li>
+<li><strong>Spelling</strong> uses <code>hunspell</code>, which is
+optional. A project can list its own words in
+<code>foulpapers.words</code>.</li>
+<li><strong><code>foulpapers voice FILE</code></strong> sets a file’s
+measures beside the usual range of the project’s published pieces.</li>
+<li><code>version</code>, <code>license</code> and <code>help</code>
+verbs and the matching options; Markdown help pages for the program and
+each verb, listed by <code>help index</code>.</li>
+</ul>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>

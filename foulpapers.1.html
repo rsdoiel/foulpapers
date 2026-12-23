@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>foulpapers — a writer’s terminal application and editorial
+assistant</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>foulpapers [-h|-help] [-l|-license] [-v|-version]</p>
+<p>foulpapers VERB [PARAMETERS…]</p>
+<p>foulpapers help [TOPIC]</p>
+<p>foulpapers version</p>
+<p>foulpapers license</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>foulpapers is an editorial assistant for a writer. It reviews
+Markdown drafts for wordiness, hard-to-follow sentences, doubled words,
+empty links and spelling, and records what you decide about each
+finding. It also indexes manuscripts written in Fountain or Markdown and
+reports on their story structure: scenes, story time kept separate from
+narrative order, and continuity problems. It annotates; it does not
+author. The manuscript files are the source of truth and the knowledge
+database in the workspace is a derived index. The editorial checks do
+not read Fountain yet.</p>
+<h1 id="workspace-and-projects">WORKSPACE AND PROJECTS</h1>
+<p>A workspace is a directory holding one knowledge database
+(agents/knowledge.db), shared by all the writer’s projects. A project is
+a directory beneath the workspace that holds a foulpapers.yaml; a
+collection of related pieces is a project. foulpapers assumes nothing
+about version control. foulpapers finds the workspace by walking up from
+the current directory. It takes the project from where you are, or from
+the project name you give.</p>
+<pre><code>~/Writing/              the workspace
+  the-long-fire/        a project: drafts for one work
+  salt-road/            another project</code></pre>
+<p>Create a workspace with “foulpapers init” in its directory, and a
+project with “foulpapers new”.</p>
+<h1 id="standard-options">STANDARD OPTIONS</h1>
+<p>Each is accepted with one or two dashes: -help and –help are the same
+option.</p>
+<dl>
+<dt>-h, -help</dt>
+<dd>
+display this help page. “foulpapers VERB -help” prints that verb’s page
+</dd>
+<dt>-l, -license</dt>
+<dd>
+display the license
+</dd>
+<dt>-v, -version</dt>
+<dd>
+display the program name, version and release hash
+</dd>
+</dl>
+<h1 id="verbs">VERBS</h1>
+<dl>
+<dt>help [TOPIC]</dt>
+<dd>
+display this page, or a verb’s page, as -help does; “help index” lists
+the topics
+</dd>
+<dt>version</dt>
+<dd>
+display the version, as -version does
+</dd>
+<dt>license</dt>
+<dd>
+display the license, as -license does
+</dd>
+<dt>init</dt>
+<dd>
+make the current directory a workspace
+</dd>
+<dt>new [DIR]</dt>
+<dd>
+make DIR, by default the current directory, a project
+</dd>
+<dt>ingest FILE…</dt>
+<dd>
+index manuscript files, each into the project it lives in
+</dd>
+<dt>scenes [PROJECT]</dt>
+<dd>
+list a project’s scenes in manuscript order
+</dd>
+<dt>timeline [PROJECT]</dt>
+<dd>
+list a project’s scenes in story time; scenes whose order is not
+established are marked
+</dd>
+<dt>check [PROJECT]</dt>
+<dd>
+report continuity problems (advisory), which exit 1, and decisions that
+no finding takes any more
+</dd>
+<dt>review [PATH]</dt>
+<dd>
+list the open findings of the editorial checks; exits 1 when there are
+any
+</dd>
+<dt>clarity [PATH]</dt>
+<dd>
+list the open findings on whether a reader can follow a sentence:
+complexity, doubled, latin, length, passive and repeated
+</dd>
+<dt>spelling [PATH]</dt>
+<dd>
+list the words hunspell does not know
+</dd>
+<dt>voice FILE</dt>
+<dd>
+compare a file’s measures with the project’s published writing
+</dd>
+<dt>complexity [PATH], doubled [PATH], filler [PATH], latin [PATH],
+length [PATH], links [PATH], passive [PATH], repeated [PATH]</dt>
+<dd>
+list the open findings of one check
+</dd>
+<dt>decide ID accepted|dismissed [NOTE…]</dt>
+<dd>
+record your decision about one finding of the current project
+</dd>
+</dl>
+<p>PROJECT is a directory name in the workspace. PATH is a project, or a
+directory or file in one, as seen from the current directory. Both may
+be left out inside a project.</p>
+<h1 id="exit-status">EXIT STATUS</h1>
+<dl>
+<dt>0</dt>
+<dd>
+success
+</dd>
+<dt>1</dt>
+<dd>
+check found problems, review has open findings, or decide was given an
+ID that no finding has
+</dd>
+<dt>2</dt>
+<dd>
+the command line is wrong: unknown verb or option, missing or surplus
+argument, or a name or file that is not in a project
+</dd>
+<dt>65</dt>
+<dd>
+a sidecar (.fp) file or the database holds what cannot be read
+</dd>
+<dt>66</dt>
+<dd>
+no workspace was found, a named file is missing, or spelling was asked
+for without hunspell
+</dd>
+<dt>69</dt>
+<dd>
+hunspell is installed but failed
+</dd>
+<dt>70</dt>
+<dd>
+an internal error
+</dd>
+<dt>73</dt>
+<dd>
+init was run inside an existing workspace, or new on an existing project
+or where a file is in the way
+</dd>
+<dt>74</dt>
+<dd>
+a read or write failed part way
+</dd>
+<dt>75</dt>
+<dd>
+the database is locked; try again
+</dd>
+<dt>77</dt>
+<dd>
+the system refused access to a file or directory
+</dd>
+</dl>
+<p>Any verb may also exit 70, 74, 75 or 77.</p>
+<h1 id="see-also">SEE ALSO</h1>
+<p>foulpapers help index, foulpapers help init, foulpapers help new,
+foulpapers help ingest, foulpapers help scenes, foulpapers help
+timeline, foulpapers help check, foulpapers help review, foulpapers help
+clarity, foulpapers help spelling, foulpapers help voice, foulpapers
+help complexity, foulpapers help doubled, foulpapers help filler,
+foulpapers help latin, foulpapers help length, foulpapers help links,
+foulpapers help passive, foulpapers help repeated, foulpapers help
+decide</p>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>

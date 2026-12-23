@@ -12,7 +12,8 @@
     }
   ],
   "dateCreated": "2026-10-14",
-  "dateModified": "2026-10-20",
+  "dateModified": "2026-12-23",
+  "datePublished": "2026-12-23",
   "description": "A terminal application for writing novels, novellas, screenplays, audio plays, stage scripts and non-fiction, with an editorial assistant that annotates and does not author. Built on the knowledge module: story structure (scenes, characters, places, story time kept separate from narrative order) is indexed from plain-text manuscript files, which remain the source of truth.",
   "keywords": [
     "writing",
@@ -37,12 +38,13 @@
   "softwareSuggestions": [
     "CMTools >= 0.0.46",
     "Pandoc >= 3.9",
+    "hunspell and a dictionary, for the spelling check",
     "GNU Make >= 3"
   ],
   "version": "0.0.1",
   "developmentStatus": "concept",
   "issueTracker": "https://github.com/rsdoiel/foulpapers/issues",
-  "releaseNotes": "Pre-release. The foulpapers command can ingest Fountain and Markdown manuscripts and list scenes, the story timeline and continuity findings.",
+  "releaseNotes": "First release, a pre-release. Reviews Markdown drafts for filler words, Latin abbreviations, long and complex sentences, passive voice, repeated and doubled words, empty links and spelling; records your decisions beside each file; compares a draft with your published writing; and lists scenes, the story timeline and continuity findings for Fountain and Markdown manuscripts.",
   "copyrightYear": 2026,
   "copyrightHolder": "R. S. Doiel"
 }

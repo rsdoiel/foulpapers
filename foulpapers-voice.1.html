@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>foulpapers voice — compare a file with your published writing</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>foulpapers voice FILE</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>Measures the prose of a Markdown file and sets each figure beside its
+usual range: the 5th to 95th percentile of the other published pieces in
+the same project. A figure outside the range is marked below or above.
+About one piece in ten falls outside any one range by chance, so a mark
+is a thing to look at, not a fault.</p>
+<p>The measures are sentence length, sentences over 35 words, word
+length, commas, contractions, questions, the pronouns I, we and you,
+filler words, words ending in -ly, and parentheses.</p>
+<p>A piece is published when its front matter says so, by status,
+pubDate or datePublished. It counts when it has 300 words or more, and
+10 such pieces are needed for a range; with fewer the file’s figures are
+shown alone.</p>
+<p>This is a report. It raises no findings, so there is nothing to
+decide.</p>
+<h1 id="exit-status">EXIT STATUS</h1>
+<p>0 when the report is made, whatever it shows; 2, 66 and 70 as in
+foulpapers(1), 2 also for a file that is not Markdown.</p>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>
