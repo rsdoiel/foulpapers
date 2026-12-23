@@ -27,6 +27,9 @@ latin
 length
 : a sentence of more than 35 words, not counting inline code
 
+passive
+: a form of "be" followed by a past participle, as in "was written"
+
 spelling
 : a word hunspell does not know; see foulpapers help spelling
 
@@ -48,7 +51,7 @@ PATH is a project, or a directory or file in one, as seen from the current
 directory. Without it the whole of the project you are in is reviewed.
 
 To work through one kind of finding at a time use foulpapers filler, latin,
-length or repeated, or foulpapers clarity for the last three together.
+length, passive or repeated, or foulpapers clarity for the last four together.
 
 # EXIT STATUS
 

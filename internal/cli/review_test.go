@@ -116,7 +116,7 @@ func TestReviewAndTheCheckVerbs(t *testing.T) {
 
 // clarity names checks by string; each must be one annotate runs
 func TestClarityRunsRealChecks(t *testing.T) {
-	if got := strings.Join(checkGroups["clarity"], " "); got != "latin length repeated" {
+	if got := strings.Join(checkGroups["clarity"], " "); got != "latin length passive repeated" {
 		t.Errorf("clarity = %q", got)
 	}
 	for _, name := range checkGroups["clarity"] {

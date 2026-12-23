@@ -90,7 +90,7 @@ review [PATH]
 
 clarity [PATH]
 : list the open findings on whether a reader can follow a sentence: latin,
-  length and repeated
+  length, passive and repeated
 
 spelling [PATH]
 : list the words hunspell does not know
@@ -98,7 +98,7 @@ spelling [PATH]
 voice FILE
 : compare a file's measures with the project's published writing
 
-filler [PATH], latin [PATH], length [PATH], repeated [PATH]
+filler [PATH], latin [PATH], length [PATH], passive [PATH], repeated [PATH]
 : list the open findings of one check
 
 decide ID accepted|dismissed [NOTE...]
@@ -153,5 +153,6 @@ Any verb may also exit 70, 74, 75 or 77.
 
 foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
 foulpapers help check, foulpapers help review, foulpapers help clarity, foulpapers help spelling, foulpapers help voice, foulpapers help filler, foulpapers help latin,
-foulpapers help length, foulpapers help repeated, foulpapers help decide
+foulpapers help length, foulpapers help passive, foulpapers help repeated,
+foulpapers help decide
 

@@ -94,7 +94,7 @@ review [PATH]
 
 clarity [PATH]
 : list the open findings on whether a reader can follow a sentence: latin,
-  length and repeated
+  length, passive and repeated
 
 spelling [PATH]
 : list the words hunspell does not know
@@ -102,7 +102,7 @@ spelling [PATH]
 voice FILE
 : compare a file's measures with the project's published writing
 
-filler [PATH], latin [PATH], length [PATH], repeated [PATH]
+filler [PATH], latin [PATH], length [PATH], passive [PATH], repeated [PATH]
 : list the open findings of one check
 
 decide ID accepted|dismissed [NOTE...]
@@ -157,7 +157,8 @@ Any verb may also exit 70, 74, 75 or 77.
 
 {app_name} help init, {app_name} help new, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
 {app_name} help check, {app_name} help review, {app_name} help clarity, {app_name} help spelling, {app_name} help voice, {app_name} help filler, {app_name} help latin,
-{app_name} help length, {app_name} help repeated, {app_name} help decide
+{app_name} help length, {app_name} help passive, {app_name} help repeated,
+{app_name} help decide
 
 `
 
@@ -363,6 +364,9 @@ latin
 length
 : a sentence of more than 35 words, not counting inline code
 
+passive
+: a form of "be" followed by a past participle, as in "was written"
+
 spelling
 : a word hunspell does not know; see {app_name} help spelling
 
@@ -384,7 +388,7 @@ PATH is a project, or a directory or file in one, as seen from the current
 directory. Without it the whole of the project you are in is reviewed.
 
 To work through one kind of finding at a time use {app_name} filler, latin,
-length or repeated, or {app_name} clarity for the last three together.
+length, passive or repeated, or {app_name} clarity for the last four together.
 
 # EXIT STATUS
 
@@ -409,15 +413,15 @@ const ClarityHelpText = `%{app_name}-clarity(1) user manual | version {version} 
 # DESCRIPTION
 
 Lists the open findings of the checks on whether a reader can follow a
-sentence: latin, length and repeated. filler is not one of them.
+sentence: latin, length, passive and repeated. filler is not one of them.
 
 PATH, the manuscripts read, the output, decisions and exit status are as for
 {app_name} review.
 
 # SEE ALSO
 
-{app_name} help latin, {app_name} help length, {app_name} help repeated,
-{app_name} help review
+{app_name} help latin, {app_name} help length, {app_name} help passive,
+{app_name} help repeated, {app_name} help review
 
 `
 
