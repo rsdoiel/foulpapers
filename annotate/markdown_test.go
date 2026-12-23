@@ -80,3 +80,26 @@ func TestMarkdown_Status(t *testing.T) {
 		}
 	}
 }
+
+// A fence closes only on its own mark, at least as long, indented at most
+// three spaces and followed by nothing.
+func TestMarkdown_FenceCloses(t *testing.T) {
+	for name, src := range map[string]string{
+		"indented mark":  "~~~\n        ~~~~~\n\nCode.\n~~~\n\nProse.\n",
+		"text follows":   "```\n``` go\n\nCode.\n```\n\nProse.\n",
+		"shorter mark":   "~~~~\n~~~\n\nCode.\n~~~~\n\nProse.\n",
+		"other mark":     "```\n~~~\n\nCode.\n```\n\nProse.\n",
+		"longer closes":  "```\nCode.\n`````  \n\nProse.\n",
+		"indented close": "~~~\nCode.\n   ~~~\r\n\nProse.\n",
+	} {
+		var got []string
+		for _, sc := range Markdown([]byte(src)).Scenes {
+			for _, s := range sc.Sentences {
+				got = append(got, s.Text)
+			}
+		}
+		if len(got) != 1 || got[0] != "Prose." {
+			t.Errorf("%s: sentences = %q, want only %q", name, got, "Prose.")
+		}
+	}
+}

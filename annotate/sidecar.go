@@ -167,7 +167,7 @@ func AppendDecision(path string, d Decision) error {
 
 /** Current resolves a sidecar to the decision in force for each finding id: the
  * line with the latest time, and where times are equal the one later in the
- * file (DR-0001). This is what makes a union-merged file read the same on every
+ * file. This is what makes a union-merged file read the same on every
  * machine.
  *
  * Parameters:

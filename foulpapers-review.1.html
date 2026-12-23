@@ -20,7 +20,7 @@
 <h1 id="name">NAME</h1>
 <p>foulpapers review — list open findings</p>
 <h1 id="synopsis">SYNOPSIS</h1>
-<p>foulpapers review [PROJECT]</p>
+<p>foulpapers review [PATH]</p>
 <h1 id="description">DESCRIPTION</h1>
 <p>Runs the editorial checks on the project’s Markdown manuscripts and
 lists each open finding: its id, file and line, check, and message, then
@@ -28,6 +28,10 @@ the sentence on an indented line of its own. foulpapers annotates and
 never rewrites.</p>
 <p>The checks so far:</p>
 <dl>
+<dt>doubled</dt>
+<dd>
+a word written twice in a row, as “the the”, also across a line wrap
+</dd>
 <dt>filler</dt>
 <dd>
 very, really, just, actually, quite and basically
@@ -36,9 +40,25 @@ very, really, just, actually, quite and basically
 <dd>
 e.g., i.e., etc., cf. and viz., each to be cut or moved to a note
 </dd>
+<dt>complexity</dt>
+<dd>
+a sentence with three or more joining words, as “if”, “which” and “but”
+</dd>
+<dt>links</dt>
+<dd>
+a link or picture with no target, as “<a href="">Free Pascal</a>”
+</dd>
 <dt>length</dt>
 <dd>
 a sentence of more than 35 words, not counting inline code
+</dd>
+<dt>passive</dt>
+<dd>
+a form of “be” followed by a past participle, as in “was written”
+</dd>
+<dt>spelling</dt>
+<dd>
+a word hunspell does not know; see foulpapers help spelling
 </dd>
 <dt>repeated</dt>
 <dd>
@@ -55,6 +75,12 @@ reported on standard error.</p>
 <p>A dismissed finding is not listed. An accepted one is listed, marked
 [accepted], until the text changes. A dismissed sentence that has since
 been edited is listed again, marked [drifted].</p>
+<p>PATH is a project, or a directory or file in one, as seen from the
+current directory. Without it the whole of the project you are in is
+reviewed.</p>
+<p>To work through one kind of finding at a time use foulpapers filler,
+complexity, doubled, latin, length, links, passive or repeated, or
+foulpapers clarity for all of those but filler and links.</p>
 <h1 id="exit-status">EXIT STATUS</h1>
 <p>0 when nothing is open, 1 when something is, 2, 66 and 70 as in
 foulpapers(1); 65 when a sidecar cannot be read.</p>

@@ -6,7 +6,7 @@ Installation **foulpapers**
 Quick install with curl or irm
 ------------------------------
 
-There is an experimental installer.sh script that can be run with the following command to install latest table release. This may work for macOS, Linux and if you’re using Windows with the Unix subsystem. This would be run from your shell (e.g. Terminal on macOS).
+There is an experimental installer.sh script that can be run with the following command to install latest stable release. This may work for macOS, Linux and if you’re using Windows with the Unix subsystem. This would be run from your shell (e.g. Terminal on macOS).
 
 ~~~shell
 curl https://rsdoiel.github.io/foulpapers/installer.sh | sh
@@ -20,7 +20,7 @@ If you are running Windows 10 or 11 use the Powershell command below.
 irm https://rsdoiel.github.io/foulpapers/installer.ps1 | iex
 ~~~
 
-### If your are running macOS or Windows
+### If you are running macOS or Windows
 
 You may get security warnings if you are using macOS or Windows. See the notes for the specific operating system you’re using to fix issues.
 

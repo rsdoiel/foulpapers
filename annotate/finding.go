@@ -4,7 +4,7 @@ import "sort"
 
 /** Finding is one thing a check raised about a manuscript: where it is, what it
  * says, and the anchor and id that let the writer's decision find it again.
- * Findings are regenerated on every run and never stored (DR-0001).
+ * Findings are regenerated on every run and never stored.
  *
  * Example:
  *   f := annotate.Raise("filler", "s1", sentences, 4, "filler word: very")
@@ -86,7 +86,7 @@ func sameRule(f Finding, d Decision) bool {
 }
 
 /** Resolve attaches the writer's decisions to the findings raised now, in the
- * order DR-0001 gives. Only a finding from the same check can take a decision,
+ * order of the steps below. Only a finding from the same check can take a decision,
  * and a finding takes at most one. Every decision is tried at one step before
  * any is tried at the next, so a looser match never takes a finding from an
  * exact one.

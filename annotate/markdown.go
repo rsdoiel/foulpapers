@@ -16,7 +16,7 @@ type Scene struct {
 	Sentences []Sentence
 }
 
-/** Manuscript is what the checks read from a file: its inferred status (DR-0002)
+/** Manuscript is what the checks read from a file: its inferred status
  * and its prose. Sentence offsets are into the file as read.
  */
 type Manuscript struct {
@@ -50,7 +50,7 @@ var (
 	listMarker  = regexp.MustCompile(`^\s*([-*+]|\d+[.)]|>|\[\^[^\]]+\]:)[ \t]+`)
 	fenceLine   = regexp.MustCompile("^ {0,3}(```+|~~~+)")
 	htmlComment = regexp.MustCompile(`(?s)<!--.*?-->`)
-	notProse    = regexp.MustCompile(`\]\([^)\n]*\)|<[^>\n]+>|https?://[^\s)\]]+`)
+	notProse    = regexp.MustCompile(`\]\([ \t]*[^)\s][^)\n]*\)|<[^>\n]+>|https?://[^\s)\]]+`)
 )
 
 // blank overwrites everything but newlines with spaces, so offsets hold.
@@ -60,6 +60,14 @@ func blank(b []byte) {
 			b[i] = ' '
 		}
 	}
+}
+
+// closesFence reports whether line closes the block opened by fence: the same
+// mark, at least as long, indented at most three spaces, with nothing after it.
+func closesFence(line, fence string) bool {
+	mark := fenceLine.FindString(line)
+	return strings.HasPrefix(strings.TrimLeft(mark, " "), fence) &&
+		strings.TrimSpace(line[len(mark):]) == ""
 }
 
 func statusOf(front []byte) string {
@@ -80,7 +88,7 @@ func statusOf(front []byte) string {
 
 /** Markdown reads a Markdown manuscript. Front matter, headings, fenced and
  * indented code, include lines, HTML comments and tags, link targets and URLs
- * are left out (DR-0003). Each paragraph, list item and quoted line starts its
+ * are left out; an empty link target stays, for Links to see. Each paragraph, list item and quoted line starts its
  * own sentence.
  *
  * Parameters:
@@ -146,7 +154,7 @@ func Markdown(src []byte) Manuscript {
 		skip := false
 		switch {
 		case fence != "":
-			if strings.HasPrefix(trimmed, fence) {
+			if closesFence(line, fence) {
 				fence = ""
 			}
 			skip = true

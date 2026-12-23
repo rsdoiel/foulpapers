@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -59,7 +60,7 @@ func TestDecide_AcceptedStaysOpenUntilTheTextChanges(t *testing.T) {
 	ws, root := reviewing(t)
 	id := findings(t, ws).Items[0].ID
 	d, err := ws.Decide("p", id, annotate.Accepted, "will do")
-	if err != nil || d.Sidecar != "p/a.md.fp" || !d.AddedAttribute {
+	if err != nil || !slices.Equal(d.Sidecars, []string{"p/a.md.fp"}) || !d.AddedAttribute {
 		t.Fatalf("Decide = %+v, %v", d, err)
 	}
 	it := findings(t, ws).Items[0]
@@ -110,6 +111,25 @@ func TestDecide_Refuses(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "p", ".gitattributes")); err == nil {
 		t.Error(".gitattributes written by a refused decision")
+	}
+}
+
+// the same sentence in two files has one id, and no way to name just one
+func TestDecide_AppliesToEveryFileThatSharesTheID(t *testing.T) {
+	ws, root := reviewing(t)
+	write(t, filepath.Join(root, "p", "sub", "b.md"), draft)
+	items := findings(t, ws).Items
+	if len(items) != 2 || items[0].ID != items[1].ID {
+		t.Fatalf("items = %+v", items)
+	}
+	d, err := ws.Decide("p", items[0].ID, annotate.Dismissed, "")
+	if err != nil || !slices.Equal(d.Sidecars, []string{"p/a.md.fp", "p/sub/b.md.fp"}) || !d.AddedAttribute {
+		t.Fatalf("Decide = %+v, %v", d, err)
+	}
+	for _, it := range findings(t, ws).Items {
+		if it.Open() {
+			t.Errorf("still open: %s", it.Path)
+		}
 	}
 }
 

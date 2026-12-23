@@ -10,21 +10,21 @@ GIT_GROUP = rsdoiel
 
 PROGRAMS = foulpapers
 
-VERBS = init new ingest scenes timeline check review clarity spelling voice filler latin length repeated decide
+VERBS = init new ingest scenes timeline check review clarity spelling voice complexity doubled filler latin length links passive repeated decide
 
 RELEASE_DATE = $(shell date +%Y-%m-%d)
 
 RELEASE_HASH=$(shell git log --pretty=format:'%h' -n 1)
 
-MAN_PAGES_1 = $(shell ls -1 *.1.md | sed -E 's/.1.md/.1/g')
+MAN_PAGES_1 = $(patsubst %.md,%,$(wildcard *.1.md))
 
-MAN_PAGES_3 = $(shell ls -1 *.3.md | sed -E 's/.3.md/.3/g')
+MAN_PAGES_3 = $(patsubst %.md,%,$(wildcard *.3.md))
 
-MAN_PAGES_7 = $(shell ls -1 *.7.md | sed -E 's/.7.md/.7/g')
+MAN_PAGES_7 = $(patsubst %.md,%,$(wildcard *.7.md))
 
 HTML_PAGES = $(shell find . -type f -not -path './bin/*' -not -path './.git/*' | grep -E '\.html$$')
 
-DOCS = $(shell ls -1 *.?.md)
+DOCS = $(wildcard *.?.md)
 
 # version.go is left out: it has a rule (cmt, under generate), and listing it
 # here would make every build run cmt through that rule.
@@ -96,6 +96,7 @@ verb-help: $(PROGRAMS)
 	@for verb in $(VERBS); do \
 		./bin/foulpapers $$verb -help >foulpapers-$$verb.1.md; \
 	done
+	@./bin/foulpapers help index >foulpapers-index.1.md
 
 $(MAN_PAGES): .FORCE
 	mkdir -p man/man1
@@ -246,7 +247,7 @@ check-go-version: .FORCE
 	if [ $$FAIL -ne 0 ]; then exit 1; fi; \
 	echo "check-go-version: Go $$GM is consistent"
 
-# check-committed (workspace DR-0012) makes a release come from one known commit:
+# check-committed makes a release come from one known commit:
 # it fails when tracked files have uncommitted changes, or when HEAD is not the
 # tip of the branch on origin (unpushed, or behind). Untracked files (bin/, dist/,
 # man/) are ignored, as git ignores them. It writes nothing.
@@ -271,7 +272,7 @@ check-committed: .FORCE
 #   - releaseNotes are the same as the last tag's (not written for this release),
 #   - softwareRequirements names a github.com/rsdoiel module at a version go.mod does not require,
 #   - the Go version policy fails (check-go-version),
-#   - the tree is not committed and pushed (check-committed, workspace DR-0012).
+#   - the tree is not committed and pushed (check-committed).
 check-release: .FORCE
 	@FAIL=0; V="$(VERSION)"; TODAY="$$(date +%Y-%m-%d)"; \
 	bad() { echo "check-release: $$1"; FAIL=1; }; \

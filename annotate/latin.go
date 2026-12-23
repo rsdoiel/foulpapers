@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// latinAbbrev matches the abbreviations of DR-0003 where no letter, digit or
+// latinAbbrev matches the abbreviations where no letter, digit or
 // full stop comes before, so "etc." is not found inside another word.
 var (
 	latinAbbrev = regexp.MustCompile(`(?i)(?:^|[^\p{L}\p{N}.])(e\.g\.|i\.e\.|etc\.|cf\.|viz\.)`)

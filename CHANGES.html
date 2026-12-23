@@ -18,37 +18,42 @@
 </nav>
 <section id="main-content">
 <h1 id="changes">Changes</h1>
-<h2 id="unreleased">Unreleased</h2>
+<h2 id="v0.0.1-2026-12-23">v0.0.1 — 2026-12-23</h2>
+<p>First release. Pre-release.</p>
 <h3 id="added">Added</h3>
-<ul>
-<li><strong><code>foulpapers new [DIR]</code></strong> creates a project
-by writing its <code>foulpapers.yaml</code>.</li>
-<li><strong><code>foulpapers review</code> and
-<code>decide</code></strong>: list the open findings of the editorial
-checks on Markdown drafts, and record your decision about one in a
-<code>.fp</code> sidecar.</li>
-<li><strong>Checks</strong>: filler words, Latin abbreviations,
-sentences over 35 words and a word used three times in one
-sentence.</li>
-</ul>
-<h2 id="v0.0.1-2026-10-20">v0.0.1 — 2026-10-20</h2>
-<p>First working command. Pre-release.</p>
-<h3 id="added-1">Added</h3>
 <ul>
 <li><strong>The workspace model.</strong> A workspace is a directory
 holding one knowledge database (<code>agents/knowledge.db</code>) shared
-by all projects. Each project is a git repository directly beneath it,
-never nested. Documents are stored under their path relative to the
-workspace root, so the index survives the workspace moving.</li>
-<li><strong><code>foulpapers init</code>, <code>ingest</code>,
-<code>scenes</code>, <code>timeline</code> and
-<code>check</code></strong>, over <code>knowledge</code> v0.0.26. No
-verb takes options; the workspace and project come from the current
-directory or a <code>PROJECT</code> argument. <code>check</code> exits 1
-when it has findings.</li>
-<li><code>-h/-help/--help</code>, <code>-l/-license/--license</code> and
-<code>-v/-version/--version</code>; Markdown help pages in the man-page
-structure for the program and each verb.</li>
+by all projects. A project is any directory beneath it holding a
+<code>foulpapers.yaml</code>. Version control is not assumed.</li>
+<li><strong><code>foulpapers init</code>, <code>new</code>,
+<code>ingest</code>, <code>scenes</code>, <code>timeline</code> and
+<code>check</code></strong>, over <code>knowledge</code> v0.0.34.
+<code>check</code> reports continuity problems, and lists decisions that
+no finding takes any more.</li>
+<li><strong><code>foulpapers review [PATH]</code></strong> lists the
+open findings of the editorial checks on Markdown drafts: filler words,
+Latin abbreviations, sentences over 35 words, sentences with three or
+more joining words, passive voice, words repeated or written twice,
+links with no target, and spelling.</li>
+<li><strong>One verb for each check:</strong> <code>complexity</code>,
+<code>doubled</code>, <code>filler</code>, <code>latin</code>,
+<code>length</code>, <code>links</code>, <code>passive</code>,
+<code>repeated</code> and <code>spelling</code>.
+<strong><code>clarity</code></strong> lists <code>complexity</code>,
+<code>doubled</code>, <code>latin</code>, <code>length</code>,
+<code>passive</code> and <code>repeated</code> together.</li>
+<li><strong><code>foulpapers decide</code></strong> records your
+decision about a finding in a <code>.fp</code> file beside its
+manuscript.</li>
+<li><strong>Spelling</strong> uses <code>hunspell</code>, which is
+optional. A project can list its own words in
+<code>foulpapers.words</code>.</li>
+<li><strong><code>foulpapers voice FILE</code></strong> sets a file’s
+measures beside the usual range of the project’s published pieces.</li>
+<li><code>version</code>, <code>license</code> and <code>help</code>
+verbs and the matching options; Markdown help pages for the program and
+each verb, listed by <code>help index</code>.</li>
 </ul>
 </section>
 <footer>

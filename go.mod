@@ -3,6 +3,7 @@ module github.com/rsdoiel/foulpapers
 go 1.27.5
 
 require (
+	github.com/glebarez/go-sqlite v1.23.0
 	github.com/rsdoiel/knowledge v0.0.34
 	golang.org/x/text v0.44.0
 	gopkg.in/yaml.v3 v3.0.1
@@ -10,7 +11,6 @@ require (
 
 require (
 	github.com/dustin/go-humanize v1.1.0 // indirect
-	github.com/glebarez/go-sqlite v1.23.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect

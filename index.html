@@ -29,26 +29,36 @@ of your draft, pointing out a sentence that is hard to follow, a
 character whose voice has drifted, or a scene that contradicts an
 earlier one. You decide what stands.</p>
 <blockquote>
-<p><strong>Status:</strong> early design and scaffolding. The command
-can ingest Fountain and Markdown manuscripts, list scenes, the story
-timeline and continuity findings, and review Markdown drafts for filler
-words, Latin abbreviations, long sentences and repeated words
-(<code>foulpapers help</code>). Nothing else works yet.</p>
+<p><strong>Status:</strong> version 0.0.1 is a pre-release. The command
+line works; the terminal interface and the other things under “Planned”
+are not built.</p>
 </blockquote>
-<h2 id="what-it-is-for">What it is for</h2>
+<h2 id="what-it-does-now">What it does now</h2>
+<ul>
+<li>Reviews Markdown drafts for filler words, Latin abbreviations, long
+and complex sentences, passive voice, repeated and doubled words, empty
+links and spelling.</li>
+<li>Remembers what you decide. A finding you dismiss stays dismissed, in
+a <code>.fp</code> file beside the manuscript, until you edit the
+sentence.</li>
+<li>Sets a draft’s measures beside those of your published writing.</li>
+<li>Indexes Fountain and Markdown manuscripts and lists scenes, the
+story timeline and continuity findings. The editorial checks do not read
+Fountain yet.</li>
+</ul>
+<p>Foul Papers never edits your manuscript files. The checks are fixed
+rules, not a language model, apart from spelling, which runs
+<code>hunspell</code>.</p>
+<h2 id="planned">Planned</h2>
 <ul>
 <li>A Scrivener-like working surface in the terminal: a binder, a
-corkboard of scene cards, an inspector, and a timeline.</li>
+corkboard of scene cards, an inspector and a timeline.</li>
 <li>Story structure as data: scenes, characters, places, themes, and
-story time kept separate from narrative order. Timelines can be fuzzy
-for fiction (“before the war”) or approximate to precise for non-fiction
-(“circa 1890”, “1969-10-29”).</li>
-<li>Editorial review in passes: clarity, voice, structure, continuity.
-Cheap deterministic checks do most of the work. A small local language
-model handles narrow questions one unit at a time.</li>
-<li>Findings, not rewrites. Every finding is a proposal that you accept
-or dismiss. Foul Papers never edits your manuscript files.</li>
-<li>Eventually, compiling a manuscript into a fair copy in Markdown or
+story time kept separate from narrative order, with fuzzy or approximate
+dates.</li>
+<li>Review in passes for structure and continuity, with a small local
+language model handling narrow questions one unit at a time.</li>
+<li>Compiling a manuscript into a fair copy in Markdown or
 Fountain.</li>
 </ul>
 <h2 id="principles">Principles</h2>
@@ -68,11 +78,7 @@ local, CPU-only models.</li>
 <p>Foul Papers builds on <a
 href="https://github.com/rsdoiel/knowledge">knowledge</a>, the
 SQLite-backed knowledge base behind the <code>kb</code> command and
-terminal interface, and on an embedded editorial agent exposed from
-Harvey as an importable module. The design brief (architecture, story
-model, editorial passes, dialogue attribution and phasing) is kept in
-the Laboratory workspace under
-<code>agents/projects/foulpapers/design/</code>.</p>
+terminal interface.</p>
 <h2 id="workspace-and-projects">Workspace and projects</h2>
 <p>Foul Papers works in a <em>workspace</em>: a directory holding one
 knowledge database that all your projects share. A project is any
@@ -96,7 +102,27 @@ foulpapers scenes
 foulpapers timeline
 foulpapers check
 foulpapers review                         # list open findings
+foulpapers clarity                        # what makes a sentence hard to follow
+foulpapers spelling                       # needs hunspell; names go in foulpapers.words
+foulpapers voice draft.md                 # how a draft differs from what you have published
+foulpapers length                         # only long sentences
+foulpapers passive                        # only passive voice
+foulpapers complexity                     # only sentences with many clauses
+foulpapers doubled                        # only words written twice
+foulpapers links                          # only links with no target
+foulpapers filler chapter1.md             # one check, one file
 foulpapers decide ID dismissed &quot;my voice&quot;   # or accepted</code></pre>
+<h2 id="which-drafts-are-reviewed">Which drafts are reviewed</h2>
+<p><code>review</code> reads a Markdown file only when its status is
+<code>draft</code>, <code>revising</code>, <code>unpublished</code> or
+<code>final</code>. A <code>status</code> key in the front matter wins.
+Without one, <code>draft: true</code> means draft, a
+<code>pubDate</code> or <code>datePublished</code> means published, and
+any other front matter means unpublished. <strong>A file with no front
+matter is not reviewed.</strong> The number of files left out is printed
+at the end.</p>
+<p><code>foulpapers check</code> also lists decisions that no finding
+takes any more, such as one about a sentence you have since removed.</p>
 <h2 id="building">Building</h2>
 <p>Requires Go 1.27.5 or later.</p>
 <pre class="shell"><code>git clone https://github.com/rsdoiel/foulpapers

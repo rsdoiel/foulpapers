@@ -39,7 +39,7 @@ func TestReviewAndDecide(t *testing.T) {
 	if code, out, _ = run(t, "review"); code != 0 || out != "" {
 		t.Errorf("dismissed: %d %q", code, out)
 	}
-	for _, args := range [][]string{{"decide"}, {"decide", id}, {"decide", id, "maybe"}, {"decide", "nope", "accepted"}, {"review", "a", "b"}} {
+	for _, args := range [][]string{{"decide"}, {"decide", id}, {"decide", id, "maybe"}, {"review", "a", "b"}} {
 		if code, _, _ := run(t, args...); code != 2 {
 			t.Errorf("%v: code = %d, want 2", args, code)
 		}
@@ -116,7 +116,7 @@ func TestReviewAndTheCheckVerbs(t *testing.T) {
 
 // clarity names checks by string; each must be one annotate runs
 func TestClarityRunsRealChecks(t *testing.T) {
-	if got := strings.Join(checkGroups["clarity"], " "); got != "latin length repeated" {
+	if got := strings.Join(checkGroups["clarity"], " "); got != "complexity doubled latin length passive repeated" {
 		t.Errorf("clarity = %q", got)
 	}
 	for _, name := range checkGroups["clarity"] {

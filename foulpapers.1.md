@@ -1,6 +1,6 @@
-%foulpapers(1) user manual | version 0.0.1 76e8c13
+%foulpapers(1) user manual | version 0.0.1 774069b
 % R. S. Doiel
-% 2026-10-20
+% 2026-12-23
 
 # NAME
 
@@ -12,15 +12,22 @@ foulpapers [-h|-help] [-l|-license] [-v|-version]
 
 foulpapers VERB [PARAMETERS...]
 
-foulpapers help [VERB]
+foulpapers help [TOPIC]
+
+foulpapers version
+
+foulpapers license
 
 # DESCRIPTION
 
-foulpapers indexes a manuscript written in Fountain or Markdown and reports on
-its story structure: scenes, story time kept separate from narrative order, and
+foulpapers is an editorial assistant for a writer. It reviews Markdown drafts
+for wordiness, hard-to-follow sentences, doubled words, empty links and
+spelling, and records what you decide about each finding. It also indexes
+manuscripts written in Fountain or Markdown and reports on their story
+structure: scenes, story time kept separate from narrative order, and
 continuity problems. It annotates; it does not author. The manuscript files are
-the source of truth and the knowledge database under the work's directory is a
-derived index.
+the source of truth and the knowledge database in the workspace is a derived
+index. The editorial checks do not read Fountain yet.
 
 # WORKSPACE AND PROJECTS
 
@@ -53,6 +60,16 @@ Each is accepted with one or two dashes: -help and --help are the same option.
 
 # VERBS
 
+help [TOPIC]
+: display this page, or a verb's page, as -help does; "help index" lists the
+  topics
+
+version
+: display the version, as -version does
+
+license
+: display the license, as -license does
+
 init
 : make the current directory a workspace
 
@@ -70,14 +87,15 @@ timeline [PROJECT]
   established are marked
 
 check [PROJECT]
-: report continuity problems (advisory); exits 1 when there are any
+: report continuity problems (advisory), which exit 1, and decisions that no
+  finding takes any more
 
 review [PATH]
 : list the open findings of the editorial checks; exits 1 when there are any
 
 clarity [PATH]
-: list the open findings on whether a reader can follow a sentence: latin,
-  length and repeated
+: list the open findings on whether a reader can follow a sentence:
+  complexity, doubled, latin, length, passive and repeated
 
 spelling [PATH]
 : list the words hunspell does not know
@@ -85,7 +103,7 @@ spelling [PATH]
 voice FILE
 : compare a file's measures with the project's published writing
 
-filler [PATH], latin [PATH], length [PATH], repeated [PATH]
+complexity [PATH], doubled [PATH], filler [PATH], latin [PATH], length [PATH], links [PATH], passive [PATH], repeated [PATH]
 : list the open findings of one check
 
 decide ID accepted|dismissed [NOTE...]
@@ -101,27 +119,45 @@ out inside a project.
 : success
 
 1
-: check found problems, or review has open findings
+: check found problems, review has open findings, or decide was given an ID
+  that no finding has
 
 2
 : the command line is wrong: unknown verb or option, missing or surplus
   argument, or a name or file that is not in a project
 
 65
-: a sidecar (.fp) file cannot be read
+: a sidecar (.fp) file or the database holds what cannot be read
 
 66
-: no workspace was found, or a named file is missing
+: no workspace was found, a named file is missing, or spelling was asked for
+  without hunspell
 
-73
-: init was run inside an existing workspace, or new on an existing project
+69
+: hunspell is installed but failed
 
 70
-: an internal or database error
+: an internal error
+
+73
+: init was run inside an existing workspace, or new on an existing project or
+  where a file is in the way
+
+74
+: a read or write failed part way
+
+75
+: the database is locked; try again
+
+77
+: the system refused access to a file or directory
+
+Any verb may also exit 70, 74, 75 or 77.
 
 # SEE ALSO
 
-foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
-foulpapers help check, foulpapers help review, foulpapers help clarity, foulpapers help spelling, foulpapers help voice, foulpapers help filler, foulpapers help latin,
-foulpapers help length, foulpapers help repeated, foulpapers help decide
+foulpapers help index, foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
+foulpapers help check, foulpapers help review, foulpapers help clarity, foulpapers help spelling, foulpapers help voice, foulpapers help complexity, foulpapers help doubled, foulpapers help filler, foulpapers help latin,
+foulpapers help length, foulpapers help links, foulpapers help passive, foulpapers help repeated,
+foulpapers help decide
 

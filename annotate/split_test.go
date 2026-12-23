@@ -35,7 +35,15 @@ func TestSplit(t *testing.T) {
 		{"ellipsis then lowercase", "Well... maybe so. Fine.", []string{"Well... maybe so.", "Fine."}},
 		{"ellipsis then capital", "He waited... Nothing came.", []string{"He waited...", "Nothing came."}},
 
-		// the author's Latin abbreviations (DR-0003)
+		// names that start small and carry a capital later
+		{"macOS starts a sentence", "I moved. macOS was new.", []string{"I moved.", "macOS was new."}},
+		{"iPhone after a quote", "He said \"no.\" iPhone users left.", []string{"He said \"no.\"", "iPhone users left."}},
+		{"eBay after a question", "Why? eBay knows.", []string{"Why?", "eBay knows."}},
+		{"abbreviation before macOS", "Use a system, e.g. macOS, here.", []string{"Use a system, e.g. macOS, here."}},
+		{"title before a name", "Ask Dr. deVries today.", []string{"Ask Dr. deVries today."}},
+		{"all lowercase name continues", "I ran it. npm failed.", []string{"I ran it. npm failed."}},
+
+		// the author's Latin abbreviations
 		{"e.g. mid sentence", "Use a tool, e.g. a linter, early. Then rest.", []string{"Use a tool, e.g. a linter, early.", "Then rest."}},
 		{"i.e. before capital", "It is fast, i.e. Fast enough. Done.", []string{"It is fast, i.e. Fast enough.", "Done."}},
 		{"cf. and viz.", "Compare cf. Smith and viz. Jones. Next.", []string{"Compare cf. Smith and viz. Jones.", "Next."}},

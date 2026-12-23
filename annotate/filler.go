@@ -6,7 +6,7 @@ import (
 	"unicode"
 )
 
-// fillerWords are the words the filler check looks for (DR-0003).
+// fillerWords are the words the filler check looks for.
 var fillerWords = map[string]bool{
 	"very": true, "really": true, "just": true,
 	"actually": true, "quite": true, "basically": true,

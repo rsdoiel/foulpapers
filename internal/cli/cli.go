@@ -4,11 +4,9 @@
 package cli
 
 import (
-	"errors"
 	"flag"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -19,41 +17,34 @@ import (
 	"github.com/rsdoiel/knowledge"
 )
 
-// Exit codes, per workspace DR-0003.
-const (
-	ExitOK         = 0
-	ExitNegative   = 1
-	ExitUsage      = 2
-	ExitDataErr    = 65
-	ExitNoInput    = 66
-	ExitInternal   = 70
-	ExitCantCreate = 73
-)
-
 const appName = "foulpapers"
 
 // verbHelp maps each verb to its help page.
 var verbHelp = map[string]string{
-	"init":     InitHelpText,
-	"new":      NewHelpText,
-	"ingest":   IngestHelpText,
-	"scenes":   ScenesHelpText,
-	"timeline": TimelineHelpText,
-	"check":    CheckHelpText,
-	"review":   ReviewHelpText,
-	"clarity":  ClarityHelpText,
-	"filler":   checkHelpText("filler", "filler words", "very, really, just, actually, quite and basically"),
-	"latin":    checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
-	"length":   checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
-	"spelling": SpellingHelpText,
-	"voice":    VoiceHelpText,
-	"repeated": checkHelpText("repeated", "repeated words", "a word of four letters or more used three or more times in one sentence;\ncommon words such as \"that\" and \"with\" do not count"),
-	"decide":   DecideHelpText,
+	"init":       InitHelpText,
+	"new":        NewHelpText,
+	"ingest":     IngestHelpText,
+	"scenes":     ScenesHelpText,
+	"timeline":   TimelineHelpText,
+	"check":      CheckHelpText,
+	"review":     ReviewHelpText,
+	"clarity":    ClarityHelpText,
+	"complexity": checkHelpText("complexity", "complex sentences", "a sentence with three or more places where a clause is joined on: words\nsuch as \"if\", \"because\", \"which\" and \"but\", semicolons, and \"and\", \"or\"\nor \"so\" before a pronoun. It goes by word lists, not grammar, so it misses a\nclause joined by \"that\""),
+	"doubled":    checkHelpText("doubled", "doubled words", "a word written twice in a row, as \"the the\", also across a line wrap;\ninline code is not read"),
+	"filler":     checkHelpText("filler", "filler words", "very, really, just, actually, quite and basically"),
+	"latin":      checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
+	"length":     checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
+	"links":      checkHelpText("links", "empty links", "a link or picture with no target, as \"[Free Pascal]()\"; inline code is\nnot read"),
+	"passive":    checkHelpText("passive", "passive voice", "a form of \"be\" followed by a past participle, as in \"was written\". It goes by\nword forms, not grammar, so it flags some adjectives and misses a passive\nformed with \"get\""),
+	"spelling":   SpellingHelpText,
+	"voice":      VoiceHelpText,
+	"repeated":   checkHelpText("repeated", "repeated words", "a word of four letters or more used three or more times in one sentence;\ncommon words such as \"that\" and \"with\" do not count"),
+	"decide":     DecideHelpText,
 }
 
 // checkGroups are the verbs that list several checks at once.
 var checkGroups = map[string][]string{
-	"clarity": {"latin", "length", "repeated"},
+	"clarity": {"complexity", "doubled", "latin", "length", "passive", "repeated"},
 }
 
 // standardOptions are the options every program of the workspace accepts.
@@ -119,8 +110,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	verb, rest := fs.Arg(0), fs.Args()[1:]
-	if verb == "help" {
+	switch verb {
+	case "help":
 		return runHelp(rest, stdout, stderr)
+	case "version", "license":
+		return runStandardVerb(verb, rest, stdout, stderr)
 	}
 	if _, ok := verbHelp[verb]; !ok {
 		fmt.Fprintf(stderr, "%s: unknown verb %q. Run '%s -help' for usage.\n", appName, verb, appName)
@@ -136,6 +130,15 @@ func runHelp(args []string, stdout, stderr io.Writer) int {
 		helpPage(stdout, HelpText)
 		return ExitOK
 	case 1:
+		if slices.Contains(standardVerbs, args[0]) {
+			helpPage(stdout, HelpText)
+			return ExitOK
+		}
+		// index is a topic and not a verb
+		if args[0] == "index" {
+			helpPage(stdout, IndexHelpText)
+			return ExitOK
+		}
 		if text, ok := verbHelp[args[0]]; ok {
 			helpPage(stdout, text)
 			return ExitOK
@@ -145,6 +148,33 @@ func runHelp(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintf(stderr, "%s help: takes at most one verb\n", appName)
 	return ExitUsage
+}
+
+// standardVerbs mirror the standard options. They are described in
+// foulpapers(1) and have no page of their own.
+var standardVerbs = []string{"help", "version", "license"}
+
+// runStandardVerb implements `foulpapers version` and `foulpapers license`,
+// which do what -version and -license do.
+func runStandardVerb(verb string, args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet(appName+" "+verb, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() {}
+	var std standardOptions
+	std.register(fs, false)
+	if err := fs.Parse(args); err != nil {
+		fmt.Fprintf(stderr, "Run '%s -help' for usage.\n", appName)
+		return ExitUsage
+	}
+	switch {
+	case std.help:
+		helpPage(stdout, HelpText)
+		return ExitOK
+	case fs.NArg() > 0:
+		fmt.Fprintf(stderr, "%s %s: unexpected argument %q\n", appName, verb, fs.Arg(0))
+		return ExitUsage
+	}
+	return Run([]string{"-" + verb}, stdout, stderr)
 }
 
 // runVerb parses the verb's own options, of which there are none beyond
@@ -201,7 +231,7 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 			}
 		}
 		if err != nil {
-			return fail(stderr, err)
+			return failIngest(stderr, err, len(rest))
 		}
 		return ExitOK
 	}
@@ -255,11 +285,40 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		for _, f := range findings {
 			fmt.Fprintf(stdout, "%-20s %s: %s\n", f.Kind, f.Document, f.Message)
 		}
+		orphans, err := ws.Orphans(project)
+		if err != nil {
+			return fail(stderr, err)
+		}
+		// listed for the writer to see, and no failure: a fix that was made
+		// leaves its decision behind
+		for _, o := range orphans {
+			note := ""
+			if o.Note != "" {
+				note = ": " + o.Note
+			}
+			fmt.Fprintf(stdout, "%-20s %s: %s %s %s from %s%s\n", "orphan-decision", o.Sidecar,
+				o.Decision.Decision, o.Check, o.ID, o.At.Format("2006-01-02"), note)
+		}
 		if len(findings) > 0 {
 			return ExitNegative
 		}
 	}
 	return ExitOK
+}
+
+// failIngest reports each file that failed on a line of its own. The first, in
+// command line order, decides the exit status.
+func failIngest(stderr io.Writer, err error, files int) int {
+	joined, ok := err.(interface{ Unwrap() []error })
+	if !ok {
+		return fail(stderr, err)
+	}
+	failed := joined.Unwrap()
+	for _, e := range failed {
+		fail(stderr, e)
+	}
+	fmt.Fprintf(stderr, "%s ingest: %d of %d files failed\n", appName, len(failed), files)
+	return exitCode(failed[0])
 }
 
 // runReview lists the open findings of the named checks, or of all of them when
@@ -354,7 +413,9 @@ func runDecide(ws *foulpapers.Workspace, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return fail(stderr, err)
 	}
-	fmt.Fprintf(stdout, "%s %s in %s\n", args[1], args[0], d.Sidecar)
+	for _, sidecar := range d.Sidecars {
+		fmt.Fprintf(stdout, "%s %s in %s\n", args[1], args[0], sidecar)
+	}
 	if d.AddedAttribute {
 		fmt.Fprintf(stdout, "added \"*.fp merge=union\" to %s/.gitattributes\n", project)
 	}
@@ -408,19 +469,3 @@ func sceneLine(e knowledge.TimelineEntry) string {
 }
 
 // fail reports err on stderr and returns the exit code for its class.
-func fail(stderr io.Writer, err error) int {
-	fmt.Fprintf(stderr, "%s: %v\n", appName, err)
-	switch {
-	case errors.Is(err, foulpapers.ErrNotProject), errors.Is(err, foulpapers.ErrNoFinding), errors.Is(err, annotate.ErrInvalid),
-		errors.Is(err, foulpapers.ErrOutsideProject),
-		errors.Is(err, foulpapers.ErrNotMarkdown):
-		return ExitUsage
-	case errors.Is(err, annotate.ErrMalformed):
-		return ExitDataErr
-	case errors.Is(err, fs.ErrNotExist):
-		return ExitNoInput
-	case errors.Is(err, fs.ErrExist):
-		return ExitCantCreate
-	}
-	return ExitInternal
-}
