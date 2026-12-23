@@ -127,7 +127,7 @@ func (ws *Workspace) Findings(project string) (Report, error) {
 		seen := map[string]bool{}
 		var found []annotate.Finding
 		for _, sc := range m.Scenes {
-			for _, f := range annotate.Filler(sc.ID, sc.Sentences) {
+			for _, f := range annotate.Check(sc.ID, sc.Sentences) {
 				if !seen[f.ID] {
 					seen[f.ID] = true
 					found = append(found, f)

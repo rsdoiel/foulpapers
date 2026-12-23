@@ -1,4 +1,4 @@
-%foulpapers-review(1) user manual | version 0.0.1 1acf682
+%foulpapers-review(1) user manual | version 0.0.1 76e8c13
 % R. S. Doiel
 % 2026-10-20
 
@@ -14,8 +14,22 @@ foulpapers review [PROJECT]
 
 Runs the editorial checks on the project's Markdown manuscripts and lists each
 open finding: its id, file and line, check, and message, then the sentence on an
-indented line of its own. The one check so far is
-filler words. foulpapers annotates and never rewrites.
+indented line of its own. foulpapers annotates and never rewrites.
+
+The checks so far:
+
+filler
+: very, really, just, actually, quite and basically
+
+latin
+: e.g., i.e., etc., cf. and viz., each to be cut or moved to a note
+
+length
+: a sentence of more than 35 words, not counting inline code
+
+repeated
+: a word of four letters or more used three or more times in one sentence;
+  common words such as "that" and "with" do not count
 
 A manuscript is reviewed when its status is draft, revising, unpublished or
 final. A status key in the front matter wins; otherwise draft: true is draft, a

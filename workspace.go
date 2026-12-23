@@ -210,6 +210,51 @@ func (ws *Workspace) Project(name string) error {
 	return nil
 }
 
+// markerText is what a new foulpapers.yaml holds. Its contents are not read
+// yet; the file's presence is what makes the directory a project.
+const markerText = "# A Foul Papers project.\n"
+
+/** NewProject makes dir a project by writing a foulpapers.yaml in it, creating
+ * the directory when it is missing. It never overwrites one.
+ *
+ * Parameters:
+ *   dir (string) — the directory, absolute or relative to the current
+ *                  directory
+ *
+ * Returns:
+ *   string — the project name
+ *   error  — ErrNotProject when dir is the workspace itself or lies outside it,
+ *            fs.ErrExist when it is already a project or a file is in the way
+ *
+ * Example:
+ *   name, err := ws.NewProject("Articles/Go") // "Articles/Go"
+ */
+func (ws *Workspace) NewProject(dir string) (string, error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	rel, err := filepath.Rel(ws.Root, abs)
+	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", fmt.Errorf("%w: %s is not beneath the workspace %s", ErrNotProject, dir, ws.Root)
+	}
+	if fi, err := os.Stat(abs); err == nil && !fi.IsDir() {
+		return "", fmt.Errorf("%s is not a directory: %w", dir, fs.ErrExist)
+	}
+	if err := os.MkdirAll(abs, 0o755); err != nil {
+		return "", err
+	}
+	f, err := os.OpenFile(filepath.Join(abs, ProjectMarker), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return "", err
+	}
+	_, err = f.WriteString(markerText)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	return filepath.ToSlash(rel), err
+}
+
 // projectID returns the kb project id for name, creating the row when create
 // is set. Without create an unknown project yields 0.
 func (ws *Workspace) projectID(name string, create bool) (int64, error) {

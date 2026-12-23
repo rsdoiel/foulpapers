@@ -14,7 +14,7 @@ scene that contradicts an earlier one. You decide what stands.
 
 > **Status:** early design and scaffolding. The command can ingest Fountain and
 > Markdown manuscripts, list scenes, the story timeline and continuity findings,
-> and review Markdown drafts for filler words (`foulpapers help`). Nothing else
+> and review Markdown drafts for filler words, Latin abbreviations, long sentences and repeated words (`foulpapers help`). Nothing else
 > works yet.
 
 ## What it is for
@@ -73,7 +73,7 @@ control: the workspace can be one git repository, several, or none.
 
 ```shell
 cd ~/Writing && foulpapers init
-echo "{}" > the-long-fire/foulpapers.yaml   # until a verb creates it
+foulpapers new the-long-fire
 cd the-long-fire
 foulpapers ingest act1.fountain act2.fountain
 foulpapers scenes
@@ -85,7 +85,7 @@ foulpapers decide ID dismissed "my voice"   # or accepted
 
 ## Building
 
-Requires Go 1.27.3 or later.
+Requires Go 1.27.5 or later.
 
 ```shell
 git clone https://github.com/rsdoiel/foulpapers

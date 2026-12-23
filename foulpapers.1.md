@@ -1,4 +1,4 @@
-%foulpapers(1) user manual | version 0.0.1 1acf682
+%foulpapers(1) user manual | version 0.0.1 76e8c13
 % R. S. Doiel
 % 2026-10-20
 
@@ -35,7 +35,8 @@ are, or from the project name you give.
       the-long-fire/        a project: drafts for one work
       salt-road/            another project
 
-Create a workspace with "foulpapers init" in its directory.
+Create a workspace with "foulpapers init" in its directory, and a project with
+"foulpapers new".
 
 # STANDARD OPTIONS
 
@@ -54,6 +55,9 @@ Each is accepted with one or two dashes: -help and --help are the same option.
 
 init
 : make the current directory a workspace
+
+new [DIR]
+: make DIR, by default the current directory, a project
 
 ingest FILE...
 : index manuscript files, each into the project it lives in
@@ -96,13 +100,13 @@ project.
 : no workspace was found, or a named file is missing
 
 73
-: init was run inside an existing workspace
+: init was run inside an existing workspace, or new on an existing project
 
 70
 : an internal or database error
 
 # SEE ALSO
 
-foulpapers help init, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
+foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
 foulpapers help check, foulpapers help review, foulpapers help decide
 

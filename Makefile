@@ -10,7 +10,7 @@ GIT_GROUP = rsdoiel
 
 PROGRAMS = foulpapers
 
-VERBS = init ingest scenes timeline check review decide
+VERBS = init new ingest scenes timeline check review decide
 
 RELEASE_DATE = $(shell date +%Y-%m-%d)
 

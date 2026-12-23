@@ -1,5 +1,14 @@
 # Changes
 
+## Unreleased
+
+### Added
+
+- **`foulpapers new [DIR]`** creates a project by writing its `foulpapers.yaml`.
+- **`foulpapers review` and `decide`**: list the open findings of the editorial checks on Markdown drafts, and record
+  your decision about one in a `.fp` sidecar.
+- **Checks**: filler words, Latin abbreviations, sentences over 35 words and a word used three times in one sentence.
+
 ## v0.0.1 — 2026-10-20
 
 First working command. Pre-release.

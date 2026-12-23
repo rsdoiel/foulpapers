@@ -91,7 +91,7 @@ func statusOf(front []byte) string {
  *
  * Example:
  *   m := annotate.Markdown(src)
- *   for _, sc := range m.Scenes { _ = annotate.Filler(sc.ID, sc.Sentences) }
+ *   for _, sc := range m.Scenes { _ = annotate.Check(sc.ID, sc.Sentences) }
  */
 func Markdown(src []byte) Manuscript {
 	text := append([]byte(nil), src...)

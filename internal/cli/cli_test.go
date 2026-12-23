@@ -214,3 +214,42 @@ func TestCheckExitsOneOnFindings(t *testing.T) {
 		t.Errorf("exit %d with findings, want 1", code)
 	}
 }
+
+func TestNewMakesAProject(t *testing.T) {
+	root := writing(t)
+	run(t, "init")
+	if code, out, e := run(t, "new", "Articles/Go"); code != 0 || out != "created project Articles/Go\n" {
+		t.Fatalf("exit %d, out %q (%s)", code, out, e)
+	}
+	if code, _, e := run(t, "scenes", "Articles/Go"); code != 0 {
+		t.Errorf("scenes on the new project: exit %d (%s)", code, e)
+	}
+	t.Chdir(filepath.Join(root, "Articles"))
+	if code, out, e := run(t, "new"); code != 0 || out != "created project Articles\n" {
+		t.Errorf("new with no DIR: exit %d, out %q (%s)", code, out, e)
+	}
+}
+
+func TestNewRefuses(t *testing.T) {
+	root := writing(t)
+	run(t, "init")
+	cases := map[string]struct {
+		args []string
+		want int
+	}{
+		"existing project": {[]string{"new", "the-fire"}, 73},
+		"a file":           {[]string{"new", "the-fire/fire.fountain"}, 73},
+		"the workspace":    {[]string{"new"}, 2},
+		"outside":          {[]string{"new", ".."}, 2},
+		"two directories":  {[]string{"new", "a", "b"}, 2},
+	}
+	for label, c := range cases {
+		if code, _, e := run(t, c.args...); code != c.want {
+			t.Errorf("%s: exit %d, want %d (%s)", label, code, c.want, e)
+		}
+	}
+	b, err := os.ReadFile(filepath.Join(root, "the-fire", "foulpapers.yaml"))
+	if err != nil || string(b) != "{}\n" {
+		t.Errorf("existing marker changed: %q %v", b, err)
+	}
+}

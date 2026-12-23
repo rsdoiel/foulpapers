@@ -34,6 +34,7 @@ const appName = "foulpapers"
 // verbHelp maps each verb to its help page.
 var verbHelp = map[string]string{
 	"init":     InitHelpText,
+	"new":      NewHelpText,
 	"ingest":   IngestHelpText,
 	"scenes":   ScenesHelpText,
 	"timeline": TimelineHelpText,
@@ -189,6 +190,10 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		return ExitOK
 	}
 
+	if verb == "new" {
+		return runNew(ws, rest, stdout, stderr)
+	}
+
 	if verb == "decide" {
 		return runDecide(ws, rest, stdout, stderr)
 	}
@@ -285,6 +290,20 @@ func runInit(stdout, stderr io.Writer) int {
 		return fail(stderr, err)
 	}
 	fmt.Fprintf(stdout, "created workspace %s\n", dir)
+	return ExitOK
+}
+
+// runNew makes a directory, by default the current one, a project.
+func runNew(ws *foulpapers.Workspace, args []string, stdout, stderr io.Writer) int {
+	dir := "."
+	if len(args) == 1 {
+		dir = args[0]
+	}
+	name, err := ws.NewProject(dir)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	fmt.Fprintf(stdout, "created project %s\n", name)
 	return ExitOK
 }
 

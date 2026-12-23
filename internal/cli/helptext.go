@@ -39,7 +39,8 @@ are, or from the project name you give.
       the-long-fire/        a project: drafts for one work
       salt-road/            another project
 
-Create a workspace with "{app_name} init" in its directory.
+Create a workspace with "{app_name} init" in its directory, and a project with
+"{app_name} new".
 
 # STANDARD OPTIONS
 
@@ -58,6 +59,9 @@ Each is accepted with one or two dashes: -help and --help are the same option.
 
 init
 : make the current directory a workspace
+
+new [DIR]
+: make DIR, by default the current directory, a project
 
 ingest FILE...
 : index manuscript files, each into the project it lives in
@@ -100,14 +104,14 @@ project.
 : no workspace was found, or a named file is missing
 
 73
-: init was run inside an existing workspace
+: init was run inside an existing workspace, or new on an existing project
 
 70
 : an internal or database error
 
 # SEE ALSO
 
-{app_name} help init, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
+{app_name} help init, {app_name} help new, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
 {app_name} help check, {app_name} help review, {app_name} help decide
 
 `
@@ -139,6 +143,34 @@ agents/knowledge.jsonl"; until then every verb exits 66 and says so.
 
 0, 2 and 70 as in {app_name}(1); 73 when the directory is already inside a
 workspace.
+
+`
+
+// NewHelpText is the foulpapers-new(1) page.
+const NewHelpText = `%{app_name}-new(1) user manual | version {version} {release_hash}
+% R. S. Doiel
+% {release_date}
+
+# NAME
+
+{app_name} new — make a directory a project
+
+# SYNOPSIS
+
+{app_name} new [DIR]
+
+# DESCRIPTION
+
+Writes a foulpapers.yaml in DIR, which makes it a project. DIR is the current
+directory when left out, and is created when it does not exist. It must lie
+beneath the workspace, which is found from the current directory. A project may
+sit inside another; a file belongs to the nearest one. An existing
+foulpapers.yaml is never overwritten.
+
+# EXIT STATUS
+
+0, 66 and 70 as in {app_name}(1); 2 when DIR is the workspace itself or lies
+outside it; 73 when DIR is already a project or is a file.
 
 `
 
@@ -272,8 +304,22 @@ const ReviewHelpText = `%{app_name}-review(1) user manual | version {version} {r
 
 Runs the editorial checks on the project's Markdown manuscripts and lists each
 open finding: its id, file and line, check, and message, then the sentence on an
-indented line of its own. The one check so far is
-filler words. {app_name} annotates and never rewrites.
+indented line of its own. {app_name} annotates and never rewrites.
+
+The checks so far:
+
+filler
+: very, really, just, actually, quite and basically
+
+latin
+: e.g., i.e., etc., cf. and viz., each to be cut or moved to a note
+
+length
+: a sentence of more than 35 words, not counting inline code
+
+repeated
+: a word of four letters or more used three or more times in one sentence;
+  common words such as "that" and "with" do not count
 
 A manuscript is reviewed when its status is draft, revising, unpublished or
 final. A status key in the front matter wins; otherwise draft: true is draft, a
