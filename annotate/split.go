@@ -56,10 +56,28 @@ func isInitial(word string) bool {
 	return size > 0 && unicode.IsUpper(r) && word[size:] == "."
 }
 
+// namedSmall reports whether text begins with a word that starts in lowercase
+// and holds a capital later, as "macOS" and "iPhone" do. Such a name may start
+// a sentence.
+func namedSmall(text string) bool {
+	for i, r := range text {
+		switch {
+		case !unicode.IsLetter(r) && !unicode.IsDigit(r):
+			return false
+		case i == 0 && !unicode.IsLower(r):
+			return false
+		case unicode.IsUpper(r):
+			return true
+		}
+	}
+	return false
+}
+
 /** Split divides prose into sentences with a small rule set rather than a
  * model (DR-0003). A sentence ends at ., ! or ? (with any closing quote or
  * bracket) followed by space and then anything but a lowercase letter, so a
- * dialogue tag ("Stop!" he said.) stays with its quotation. A full stop after
+ * dialogue tag ("Stop!" he said.) stays with its quotation. A lowercase word
+ * with a capital inside it, as "macOS", is a name and may start a sentence. A full stop after
  * Latin abbreviations (e.g., i.e., cf., viz.), titles (Dr., Mrs.) and initials
  * does not end a sentence; neither does one inside a number or a version. An
  * ellipsis ends one only before a capital. A blank line always ends one.
@@ -142,7 +160,7 @@ func Split(text string) []Sentence {
 		}
 		boundary := true
 		if m < len(text) {
-			if next, _ := utf8.DecodeRuneInString(text[m:]); unicode.IsLower(next) {
+			if next, _ := utf8.DecodeRuneInString(text[m:]); unicode.IsLower(next) && !namedSmall(text[m:]) {
 				boundary = false
 			}
 		}

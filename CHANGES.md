@@ -26,6 +26,7 @@
 
 ### Fixed
 
+- A sentence may now start with a name such as "macOS" or "iPhone".
 - `decide` records its decision for every manuscript that raises the finding, not only the first.
 - `passive` no longer flags "it's raised questions", where `'s` means "has".
 - A fenced code block no longer ends at an indented mark, or at one with text after it, so code is not checked as
