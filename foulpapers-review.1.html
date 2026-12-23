@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="name">NAME</h1>
+<p>foulpapers review — list open findings</p>
+<h1 id="synopsis">SYNOPSIS</h1>
+<p>foulpapers review [PROJECT]</p>
+<h1 id="description">DESCRIPTION</h1>
+<p>Runs the editorial checks on the project’s Markdown manuscripts and
+lists each open finding: its id, file and line, check, and message, then
+the sentence on an indented line of its own. foulpapers annotates and
+never rewrites.</p>
+<p>The checks so far:</p>
+<dl>
+<dt>filler</dt>
+<dd>
+very, really, just, actually, quite and basically
+</dd>
+<dt>latin</dt>
+<dd>
+e.g., i.e., etc., cf. and viz., each to be cut or moved to a note
+</dd>
+<dt>length</dt>
+<dd>
+a sentence of more than 35 words, not counting inline code
+</dd>
+<dt>repeated</dt>
+<dd>
+a word of four letters or more used three or more times in one sentence;
+common words such as “that” and “with” do not count
+</dd>
+</dl>
+<p>A manuscript is reviewed when its status is draft, revising,
+unpublished or final. A status key in the front matter wins; otherwise
+draft: true is draft, a pubDate or datePublished is published, other
+front matter is unpublished, and a file with none is not reviewed.
+Fountain files are not checked yet. The number of files left out is
+reported on standard error.</p>
+<p>A dismissed finding is not listed. An accepted one is listed, marked
+[accepted], until the text changes. A dismissed sentence that has since
+been edited is listed again, marked [drifted].</p>
+<h1 id="exit-status">EXIT STATUS</h1>
+<p>0 when nothing is open, 1 when something is, 2, 66 and 70 as in
+foulpapers(1); 65 when a sidecar cannot be read.</p>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>

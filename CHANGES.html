@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="changes">Changes</h1>
+<h2 id="unreleased">Unreleased</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong><code>foulpapers new [DIR]</code></strong> creates a project
+by writing its <code>foulpapers.yaml</code>.</li>
+<li><strong><code>foulpapers review</code> and
+<code>decide</code></strong>: list the open findings of the editorial
+checks on Markdown drafts, and record your decision about one in a
+<code>.fp</code> sidecar.</li>
+<li><strong>Checks</strong>: filler words, Latin abbreviations,
+sentences over 35 words and a word used three times in one
+sentence.</li>
+</ul>
+<h2 id="v0.0.1-2026-10-20">v0.0.1 — 2026-10-20</h2>
+<p>First working command. Pre-release.</p>
+<h3 id="added-1">Added</h3>
+<ul>
+<li><strong>The workspace model.</strong> A workspace is a directory
+holding one knowledge database (<code>agents/knowledge.db</code>) shared
+by all projects. Each project is a git repository directly beneath it,
+never nested. Documents are stored under their path relative to the
+workspace root, so the index survives the workspace moving.</li>
+<li><strong><code>foulpapers init</code>, <code>ingest</code>,
+<code>scenes</code>, <code>timeline</code> and
+<code>check</code></strong>, over <code>knowledge</code> v0.0.26. No
+verb takes options; the workspace and project come from the current
+directory or a <code>PROJECT</code> argument. <code>check</code> exits 1
+when it has findings.</li>
+<li><code>-h/-help/--help</code>, <code>-l/-license/--license</code> and
+<code>-v/-version/--version</code>; Markdown help pages in the man-page
+structure for the program and each verb.</li>
+</ul>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>

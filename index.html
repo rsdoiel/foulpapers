@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <title>foulpapers</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a href="#main-content" class="visually-hidden">skip to main content</a>
+<nav>
+<ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="LICENSE">LICENSE</a></li>
+    <li><a href="INSTALL.html">INSTALL</a></li>
+    <li><a href="foulpapers.1.html">foulpapers(1)</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="https://github.com/rsdoiel/foulpapers">Code Repository</a></li>
+</ul>
+</nav>
+<section id="main-content">
+<h1 id="foul-papers">Foul Papers</h1>
+<p><img src="images/foulpapers-pheasant.svg" alt="A stylized pheasant whose tail feather is a quill" width="160" align="right"></p>
+<p>A terminal application for writing novels, novellas, screenplays,
+audio plays, stage scripts and non-fiction, with an editorial assistant
+that <strong>annotates; it does not author</strong>.</p>
+<p><em>Foul papers</em> is the old theatrical and scholarly term for an
+author’s rough working manuscript, the messy draft that comes before the
+<em>fair copy</em>. This tool lives between the two. It marks the margin
+of your draft, pointing out a sentence that is hard to follow, a
+character whose voice has drifted, or a scene that contradicts an
+earlier one. You decide what stands.</p>
+<blockquote>
+<p><strong>Status:</strong> early design and scaffolding. The command
+can ingest Fountain and Markdown manuscripts, list scenes, the story
+timeline and continuity findings, and review Markdown drafts for filler
+words, Latin abbreviations, long sentences and repeated words
+(<code>foulpapers help</code>). Nothing else works yet.</p>
+</blockquote>
+<h2 id="what-it-is-for">What it is for</h2>
+<ul>
+<li>A Scrivener-like working surface in the terminal: a binder, a
+corkboard of scene cards, an inspector, and a timeline.</li>
+<li>Story structure as data: scenes, characters, places, themes, and
+story time kept separate from narrative order. Timelines can be fuzzy
+for fiction (“before the war”) or approximate to precise for non-fiction
+(“circa 1890”, “1969-10-29”).</li>
+<li>Editorial review in passes: clarity, voice, structure, continuity.
+Cheap deterministic checks do most of the work. A small local language
+model handles narrow questions one unit at a time.</li>
+<li>Findings, not rewrites. Every finding is a proposal that you accept
+or dismiss. Foul Papers never edits your manuscript files.</li>
+<li>Eventually, compiling a manuscript into a fair copy in Markdown or
+Fountain.</li>
+</ul>
+<h2 id="principles">Principles</h2>
+<ul>
+<li><strong>Files are the source of truth.</strong> Your manuscript is
+plain text (Markdown, Fountain). The database is a derived index and can
+be rebuilt from the files at any time.</li>
+<li><strong>Human judgment stays human.</strong> The assistant measures,
+flags and asks.</li>
+<li><strong>Simple and sustainable.</strong> Go standard library first,
+a small number of dependencies, and a design that anyone can pick up and
+improve.</li>
+<li><strong>Small models are enough.</strong> It is meant to run well on
+local, CPU-only models.</li>
+</ul>
+<h2 id="built-on-knowledge">Built on knowledge</h2>
+<p>Foul Papers builds on <a
+href="https://github.com/rsdoiel/knowledge">knowledge</a>, the
+SQLite-backed knowledge base behind the <code>kb</code> command and
+terminal interface, and on an embedded editorial agent exposed from
+Harvey as an importable module. The design brief (architecture, story
+model, editorial passes, dialogue attribution and phasing) is kept in
+the Laboratory workspace under
+<code>agents/projects/foulpapers/design/</code>.</p>
+<h2 id="workspace-and-projects">Workspace and projects</h2>
+<p>Foul Papers works in a <em>workspace</em>: a directory holding one
+knowledge database that all your projects share. A project is any
+directory beneath the workspace that holds a
+<code>foulpapers.yaml</code>, for a novel, or for a collection of
+related articles. Projects may sit inside other directories; where one
+project holds another, a file belongs to the nearest. Foul Papers
+assumes nothing about version control: the workspace can be one git
+repository, several, or none.</p>
+<pre><code>~/Writing/              the workspace (foulpapers init)
+  the-long-fire/        a project: its drafts
+    foulpapers.yaml
+  Articles/
+    Go/                 a project: one collection of articles
+      foulpapers.yaml</code></pre>
+<pre class="shell"><code>cd ~/Writing &amp;&amp; foulpapers init
+foulpapers new the-long-fire
+cd the-long-fire
+foulpapers ingest act1.fountain act2.fountain
+foulpapers scenes
+foulpapers timeline
+foulpapers check
+foulpapers review                         # list open findings
+foulpapers decide ID dismissed &quot;my voice&quot;   # or accepted</code></pre>
+<h2 id="building">Building</h2>
+<p>Requires Go 1.27.5 or later.</p>
+<pre class="shell"><code>git clone https://github.com/rsdoiel/foulpapers
+cd foulpapers
+go build -o bin/foulpapers ./cmd/foulpapers
+go test ./...
+bin/foulpapers -version</code></pre>
+<p>Or <code>make</code>, <code>make test</code> and
+<code>make install</code> (needs <code>cmt</code>, Pandoc and GNU Make
+for the generated files and man pages).</p>
+<h2 id="license">License</h2>
+<p>Foul Papers is released under the GNU Affero General Public License
+v3.0. See <a href="LICENSE">LICENSE</a>.</p>
+</section>
+<footer>
+<p>foulpapers</p>
+</footer>
+</body>
+</html>
