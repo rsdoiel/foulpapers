@@ -17,6 +17,8 @@
 
 - **`foulpapers complexity [PATH]`** lists sentences with three or more joining words. `review` and `clarity`
   include it.
+- **`foulpapers doubled [PATH]`** lists words written twice in a row, such as "the the". `review` and `clarity`
+  include it.
 
 ### Fixed
 

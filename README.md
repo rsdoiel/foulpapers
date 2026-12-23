@@ -14,7 +14,7 @@ scene that contradicts an earlier one. You decide what stands.
 
 > **Status:** early design and scaffolding. The command can ingest Fountain and
 > Markdown manuscripts, list scenes, the story timeline and continuity findings,
-> and review Markdown drafts for filler words, Latin abbreviations, long and complex sentences, passive voice, repeated words and spelling (`foulpapers help`). Nothing else
+> and review Markdown drafts for filler words, Latin abbreviations, long and complex sentences, passive voice, repeated and doubled words, and spelling (`foulpapers help`). Nothing else
 > works yet.
 
 ## What it is for

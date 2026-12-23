@@ -30,6 +30,7 @@ var verbHelp = map[string]string{
 	"review":     ReviewHelpText,
 	"clarity":    ClarityHelpText,
 	"complexity": checkHelpText("complexity", "complex sentences", "a sentence with three or more places where a clause is joined on: words\nsuch as \"if\", \"because\", \"which\" and \"but\", semicolons, and \"and\", \"or\"\nor \"so\" before a pronoun. It goes by word lists, not grammar, so it misses a\nclause joined by \"that\""),
+	"doubled":    checkHelpText("doubled", "doubled words", "a word written twice in a row, as \"the the\", also across a line wrap;\ninline code is not read"),
 	"filler":     checkHelpText("filler", "filler words", "very, really, just, actually, quite and basically"),
 	"latin":      checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
 	"length":     checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
@@ -42,7 +43,7 @@ var verbHelp = map[string]string{
 
 // checkGroups are the verbs that list several checks at once.
 var checkGroups = map[string][]string{
-	"clarity": {"complexity", "latin", "length", "passive", "repeated"},
+	"clarity": {"complexity", "doubled", "latin", "length", "passive", "repeated"},
 }
 
 // standardOptions are the options every program of the workspace accepts.

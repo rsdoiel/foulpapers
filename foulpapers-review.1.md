@@ -18,6 +18,9 @@ indented line of its own. foulpapers annotates and never rewrites.
 
 The checks so far:
 
+doubled
+: a word written twice in a row, as "the the", also across a line wrap
+
 filler
 : very, really, just, actually, quite and basically
 
@@ -54,8 +57,8 @@ PATH is a project, or a directory or file in one, as seen from the current
 directory. Without it the whole of the project you are in is reviewed.
 
 To work through one kind of finding at a time use foulpapers filler,
-complexity, latin, length, passive or repeated, or foulpapers clarity for the
-last five together.
+complexity, doubled, latin, length, passive or repeated, or foulpapers clarity
+for all of those but filler.
 
 # EXIT STATUS
 

@@ -94,7 +94,7 @@ review [PATH]
 
 clarity [PATH]
 : list the open findings on whether a reader can follow a sentence:
-  complexity, latin, length, passive and repeated
+  complexity, doubled, latin, length, passive and repeated
 
 spelling [PATH]
 : list the words hunspell does not know
@@ -102,7 +102,7 @@ spelling [PATH]
 voice FILE
 : compare a file's measures with the project's published writing
 
-complexity [PATH], filler [PATH], latin [PATH], length [PATH], passive [PATH], repeated [PATH]
+complexity [PATH], doubled [PATH], filler [PATH], latin [PATH], length [PATH], passive [PATH], repeated [PATH]
 : list the open findings of one check
 
 decide ID accepted|dismissed [NOTE...]
@@ -156,7 +156,7 @@ Any verb may also exit 70, 74, 75 or 77.
 # SEE ALSO
 
 {app_name} help init, {app_name} help new, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
-{app_name} help check, {app_name} help review, {app_name} help clarity, {app_name} help spelling, {app_name} help voice, {app_name} help complexity, {app_name} help filler, {app_name} help latin,
+{app_name} help check, {app_name} help review, {app_name} help clarity, {app_name} help spelling, {app_name} help voice, {app_name} help complexity, {app_name} help doubled, {app_name} help filler, {app_name} help latin,
 {app_name} help length, {app_name} help passive, {app_name} help repeated,
 {app_name} help decide
 
@@ -355,6 +355,9 @@ indented line of its own. {app_name} annotates and never rewrites.
 
 The checks so far:
 
+doubled
+: a word written twice in a row, as "the the", also across a line wrap
+
 filler
 : very, really, just, actually, quite and basically
 
@@ -391,8 +394,8 @@ PATH is a project, or a directory or file in one, as seen from the current
 directory. Without it the whole of the project you are in is reviewed.
 
 To work through one kind of finding at a time use {app_name} filler,
-complexity, latin, length, passive or repeated, or {app_name} clarity for the
-last five together.
+complexity, doubled, latin, length, passive or repeated, or {app_name} clarity
+for all of those but filler.
 
 # EXIT STATUS
 
@@ -417,15 +420,16 @@ const ClarityHelpText = `%{app_name}-clarity(1) user manual | version {version} 
 # DESCRIPTION
 
 Lists the open findings of the checks on whether a reader can follow a
-sentence: complexity, latin, length, passive and repeated. filler is not one of them.
+sentence: complexity, doubled, latin, length, passive and repeated. filler is not
+one of them.
 
 PATH, the manuscripts read, the output, decisions and exit status are as for
 {app_name} review.
 
 # SEE ALSO
 
-{app_name} help complexity, {app_name} help latin, {app_name} help length,
-{app_name} help passive,
+{app_name} help complexity, {app_name} help doubled, {app_name} help latin,
+{app_name} help length, {app_name} help passive,
 {app_name} help repeated, {app_name} help review
 
 `
