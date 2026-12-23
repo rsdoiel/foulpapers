@@ -82,6 +82,9 @@ clarity [PATH]
 spelling [PATH]
 : list the words hunspell does not know
 
+voice FILE
+: compare a file's measures with the project's published writing
+
 filler [PATH], latin [PATH], length [PATH], repeated [PATH]
 : list the open findings of one check
 
@@ -119,6 +122,6 @@ out inside a project.
 # SEE ALSO
 
 foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
-foulpapers help check, foulpapers help review, foulpapers help clarity, foulpapers help spelling, foulpapers help filler, foulpapers help latin,
+foulpapers help check, foulpapers help review, foulpapers help clarity, foulpapers help spelling, foulpapers help voice, foulpapers help filler, foulpapers help latin,
 foulpapers help length, foulpapers help repeated, foulpapers help decide
 

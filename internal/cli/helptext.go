@@ -86,6 +86,9 @@ clarity [PATH]
 spelling [PATH]
 : list the words hunspell does not know
 
+voice FILE
+: compare a file's measures with the project's published writing
+
 filler [PATH], latin [PATH], length [PATH], repeated [PATH]
 : list the open findings of one check
 
@@ -123,7 +126,7 @@ out inside a project.
 # SEE ALSO
 
 {app_name} help init, {app_name} help new, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
-{app_name} help check, {app_name} help review, {app_name} help clarity, {app_name} help spelling, {app_name} help filler, {app_name} help latin,
+{app_name} help check, {app_name} help review, {app_name} help clarity, {app_name} help spelling, {app_name} help voice, {app_name} help filler, {app_name} help latin,
 {app_name} help length, {app_name} help repeated, {app_name} help decide
 
 `
@@ -422,6 +425,44 @@ as for {app_name} review.
 # SEE ALSO
 
 {app_name} help review, {app_name} help decide, hunspell(1)
+
+`
+
+// VoiceHelpText is the foulpapers-voice(1) page.
+const VoiceHelpText = `%{app_name}-voice(1) user manual | version {version} {release_hash}
+% R. S. Doiel
+% {release_date}
+
+# NAME
+
+{app_name} voice — compare a file with your published writing
+
+# SYNOPSIS
+
+{app_name} voice FILE
+
+# DESCRIPTION
+
+Measures the prose of a Markdown file and sets each figure beside its usual
+range: the 5th to 95th percentile of the other published pieces in the same
+project. A figure outside the range is marked below or above. About one piece
+in ten falls outside any one range by chance, so a mark is a thing to look at,
+not a fault.
+
+The measures are sentence length, sentences over 35 words, word length, commas,
+contractions, questions, the pronouns I, we and you, filler words, words ending
+in -ly, and parentheses.
+
+A piece is published when its front matter says so, by status, pubDate or
+datePublished. It counts when it has 300 words or more, and 10 such pieces are
+needed for a range; with fewer the file's figures are shown alone.
+
+This is a report. It raises no findings, so there is nothing to decide.
+
+# EXIT STATUS
+
+0 when the report is made, whatever it shows; 2, 66 and 70 as in {app_name}(1),
+2 also for a file that is not Markdown.
 
 `
 

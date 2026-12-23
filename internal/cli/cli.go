@@ -46,6 +46,7 @@ var verbHelp = map[string]string{
 	"latin":    checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
 	"length":   checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
 	"spelling": SpellingHelpText,
+	"voice":    VoiceHelpText,
 	"repeated": checkHelpText("repeated", "repeated words", "a word of four letters or more used three or more times in one sentence;\ncommon words such as \"that\" and \"with\" do not count"),
 	"decide":   DecideHelpText,
 }
@@ -170,6 +171,9 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 	case verb == "decide" && len(rest) < 2:
 		fmt.Fprintf(stderr, "%s decide: needs a finding id and accepted or dismissed\n", appName)
 		return ExitUsage
+	case verb == "voice" && len(rest) != 1:
+		fmt.Fprintf(stderr, "%s voice: needs one file\n", appName)
+		return ExitUsage
 	case verb == "init" && len(rest) > 0, verb != "ingest" && verb != "init" && verb != "decide" && len(rest) > 1:
 		fmt.Fprintf(stderr, "%s %s: unexpected argument %q\n", appName, verb, rest[len(rest)-1])
 		return ExitUsage
@@ -210,6 +214,9 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		return runDecide(ws, rest, stdout, stderr)
 	}
 
+	if verb == "voice" {
+		return runVoice(ws, rest[0], stdout, stderr)
+	}
 	if verb == "review" {
 		return runReview(ws, nil, rest, stdout, stderr)
 	}
@@ -306,6 +313,37 @@ func runReview(ws *foulpapers.Workspace, checks []string, args []string, stdout,
 	return code
 }
 
+// runVoice sets a file's measures beside its project's published writing. It
+// is a report, so a measure outside the usual range does not change the exit.
+func runVoice(ws *foulpapers.Workspace, file string, stdout, stderr io.Writer) int {
+	r, err := ws.Voice(file)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	fmt.Fprintf(stdout, "%d words; %d published pieces of %d words or more in the project\n", r.Words, r.Pieces, r.Shortest)
+	if r.Words < r.Shortest {
+		fmt.Fprintln(stdout, "this file is short, so its figures swing widely")
+	}
+	if !r.HasRange() {
+		fmt.Fprintf(stdout, "too little to compare with: %d are needed\n", r.Needed)
+	}
+	for _, l := range r.Lines {
+		if !r.HasRange() {
+			fmt.Fprintf(stdout, "%-28s %7.1f\n", l.Measure, l.Value)
+			continue
+		}
+		mark := ""
+		switch {
+		case l.Value < l.Low:
+			mark = "  below"
+		case l.Value > l.High:
+			mark = "  above"
+		}
+		fmt.Fprintf(stdout, "%-28s %7.1f   usual %.1f to %.1f%s\n", l.Measure, l.Value, l.Low, l.High, mark)
+	}
+	return ExitOK
+}
+
 // runDecide records a decision about a finding of the current project.
 func runDecide(ws *foulpapers.Workspace, args []string, stdout, stderr io.Writer) int {
 	project, err := ws.ProjectAt(".")
@@ -374,7 +412,8 @@ func fail(stderr io.Writer, err error) int {
 	fmt.Fprintf(stderr, "%s: %v\n", appName, err)
 	switch {
 	case errors.Is(err, foulpapers.ErrNotProject), errors.Is(err, foulpapers.ErrNoFinding), errors.Is(err, annotate.ErrInvalid),
-		errors.Is(err, foulpapers.ErrOutsideProject):
+		errors.Is(err, foulpapers.ErrOutsideProject),
+		errors.Is(err, foulpapers.ErrNotMarkdown):
 		return ExitUsage
 	case errors.Is(err, annotate.ErrMalformed):
 		return ExitDataErr

@@ -157,3 +157,32 @@ func TestSpelling(t *testing.T) {
 		t.Errorf("filler should not mention hunspell: %q", errOut)
 	}
 }
+
+func TestVoice(t *testing.T) {
+	root := writing(t)
+	run(t, "init")
+	write := func(name, front, body string) {
+		text := "---\n" + front + "\n---\n" + body
+		if err := os.WriteFile(filepath.Join(root, "the-fire", name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body := strings.Repeat("One two three four five six seven eight nine ten.\n", 30)
+	write("draft.md", "draft: true", "You and you.\n")
+	code, out, _ := run(t, "voice", "the-fire/draft.md")
+	if code != 0 || !strings.Contains(out, "0 published") || !strings.Contains(out, "you, your per 1000") || !strings.Contains(out, "short") {
+		t.Errorf("nothing published: %d %q", code, out)
+	}
+	for _, n := range "abcdefghij" {
+		write(string(n)+".md", "pubDate: 2025-01-01", body)
+	}
+	code, out, _ = run(t, "voice", "the-fire/draft.md")
+	if code != 0 || !strings.Contains(out, "10 published") || !strings.Contains(out, "above") || !strings.Contains(out, "below") {
+		t.Errorf("voice = %d %q", code, out)
+	}
+	for args, want := range map[string]int{"voice": 2, "voice the-fire": 2, "voice a.md b.md": 2, "voice none.md": 66} {
+		if code, _, _ := run(t, strings.Fields(args)...); code != want {
+			t.Errorf("%s: %d, want %d", args, code, want)
+		}
+	}
+}

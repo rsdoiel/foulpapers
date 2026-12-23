@@ -82,6 +82,7 @@ foulpapers check
 foulpapers review                         # list open findings
 foulpapers clarity                        # what makes a sentence hard to follow
 foulpapers spelling                       # needs hunspell; names go in foulpapers.words
+foulpapers voice draft.md                 # how a draft differs from what you have published
 foulpapers length                         # only long sentences
 foulpapers filler chapter1.md             # one check, one file
 foulpapers decide ID dismissed "my voice"   # or accepted
