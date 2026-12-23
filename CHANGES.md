@@ -19,6 +19,8 @@
   include it.
 - **`foulpapers doubled [PATH]`** lists words written twice in a row, such as "the the". `review` and `clarity`
   include it.
+- **`foulpapers links [PATH]`** lists links and pictures with no target, such as `[Free Pascal]()`. `review`
+  includes it.
 
 ### Fixed
 

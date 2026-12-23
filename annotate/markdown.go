@@ -50,7 +50,7 @@ var (
 	listMarker  = regexp.MustCompile(`^\s*([-*+]|\d+[.)]|>|\[\^[^\]]+\]:)[ \t]+`)
 	fenceLine   = regexp.MustCompile("^ {0,3}(```+|~~~+)")
 	htmlComment = regexp.MustCompile(`(?s)<!--.*?-->`)
-	notProse    = regexp.MustCompile(`\]\([^)\n]*\)|<[^>\n]+>|https?://[^\s)\]]+`)
+	notProse    = regexp.MustCompile(`\]\([ \t]*[^)\s][^)\n]*\)|<[^>\n]+>|https?://[^\s)\]]+`)
 )
 
 // blank overwrites everything but newlines with spaces, so offsets hold.
@@ -88,7 +88,7 @@ func statusOf(front []byte) string {
 
 /** Markdown reads a Markdown manuscript. Front matter, headings, fenced and
  * indented code, include lines, HTML comments and tags, link targets and URLs
- * are left out (DR-0003). Each paragraph, list item and quoted line starts its
+ * are left out (DR-0003); an empty link target stays, for Links to see. Each paragraph, list item and quoted line starts its
  * own sentence.
  *
  * Parameters:

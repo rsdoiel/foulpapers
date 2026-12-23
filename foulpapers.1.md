@@ -98,7 +98,7 @@ spelling [PATH]
 voice FILE
 : compare a file's measures with the project's published writing
 
-complexity [PATH], doubled [PATH], filler [PATH], latin [PATH], length [PATH], passive [PATH], repeated [PATH]
+complexity [PATH], doubled [PATH], filler [PATH], latin [PATH], length [PATH], links [PATH], passive [PATH], repeated [PATH]
 : list the open findings of one check
 
 decide ID accepted|dismissed [NOTE...]
@@ -153,6 +153,6 @@ Any verb may also exit 70, 74, 75 or 77.
 
 foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
 foulpapers help check, foulpapers help review, foulpapers help clarity, foulpapers help spelling, foulpapers help voice, foulpapers help complexity, foulpapers help doubled, foulpapers help filler, foulpapers help latin,
-foulpapers help length, foulpapers help passive, foulpapers help repeated,
+foulpapers help length, foulpapers help links, foulpapers help passive, foulpapers help repeated,
 foulpapers help decide
 

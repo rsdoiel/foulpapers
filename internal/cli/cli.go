@@ -34,6 +34,7 @@ var verbHelp = map[string]string{
 	"filler":     checkHelpText("filler", "filler words", "very, really, just, actually, quite and basically"),
 	"latin":      checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
 	"length":     checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
+	"links":      checkHelpText("links", "empty links", "a link or picture with no target, as \"[Free Pascal]()\"; inline code is\nnot read"),
 	"passive":    checkHelpText("passive", "passive voice", "a form of \"be\" followed by a past participle, as in \"was written\". It goes by\nword forms, not grammar, so it flags some adjectives and misses a passive\nformed with \"get\""),
 	"spelling":   SpellingHelpText,
 	"voice":      VoiceHelpText,

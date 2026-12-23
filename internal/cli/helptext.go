@@ -102,7 +102,7 @@ spelling [PATH]
 voice FILE
 : compare a file's measures with the project's published writing
 
-complexity [PATH], doubled [PATH], filler [PATH], latin [PATH], length [PATH], passive [PATH], repeated [PATH]
+complexity [PATH], doubled [PATH], filler [PATH], latin [PATH], length [PATH], links [PATH], passive [PATH], repeated [PATH]
 : list the open findings of one check
 
 decide ID accepted|dismissed [NOTE...]
@@ -157,7 +157,7 @@ Any verb may also exit 70, 74, 75 or 77.
 
 {app_name} help init, {app_name} help new, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
 {app_name} help check, {app_name} help review, {app_name} help clarity, {app_name} help spelling, {app_name} help voice, {app_name} help complexity, {app_name} help doubled, {app_name} help filler, {app_name} help latin,
-{app_name} help length, {app_name} help passive, {app_name} help repeated,
+{app_name} help length, {app_name} help links, {app_name} help passive, {app_name} help repeated,
 {app_name} help decide
 
 `
@@ -367,6 +367,9 @@ latin
 complexity
 : a sentence with three or more joining words, as "if", "which" and "but"
 
+links
+: a link or picture with no target, as "[Free Pascal]()"
+
 length
 : a sentence of more than 35 words, not counting inline code
 
@@ -394,8 +397,8 @@ PATH is a project, or a directory or file in one, as seen from the current
 directory. Without it the whole of the project you are in is reviewed.
 
 To work through one kind of finding at a time use {app_name} filler,
-complexity, doubled, latin, length, passive or repeated, or {app_name} clarity
-for all of those but filler.
+complexity, doubled, latin, length, links, passive or repeated, or
+{app_name} clarity for all of those but filler and links.
 
 # EXIT STATUS
 

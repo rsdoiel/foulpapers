@@ -12,6 +12,7 @@ var checks = []struct {
 	{"doubled", Doubled},
 	{"filler", Filler},
 	{"latin", Latin},
+	{"links", Links},
 	{"length", Length},
 	{"passive", Passive},
 	{"repeated", Repeated},

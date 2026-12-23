@@ -30,6 +30,9 @@ latin
 complexity
 : a sentence with three or more joining words, as "if", "which" and "but"
 
+links
+: a link or picture with no target, as "[Free Pascal]()"
+
 length
 : a sentence of more than 35 words, not counting inline code
 
@@ -57,8 +60,8 @@ PATH is a project, or a directory or file in one, as seen from the current
 directory. Without it the whole of the project you are in is reviewed.
 
 To work through one kind of finding at a time use foulpapers filler,
-complexity, doubled, latin, length, passive or repeated, or foulpapers clarity
-for all of those but filler.
+complexity, doubled, latin, length, links, passive or repeated, or
+foulpapers clarity for all of those but filler and links.
 
 # EXIT STATUS
 
