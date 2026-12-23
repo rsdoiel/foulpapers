@@ -2,6 +2,7 @@ package foulpapers
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -118,5 +119,25 @@ func TestFindings_TwinSentencesAreOneFinding(t *testing.T) {
 	ws := openWorkspace(t, root)
 	if r := findings(t, ws); len(r.Items) != 1 {
 		t.Fatalf("items = %+v", r.Items)
+	}
+}
+
+func TestFindings_UnderNarrowsToAFileOrDirectory(t *testing.T) {
+	ws, root := reviewing(t)
+	write(t, filepath.Join(root, "p", "sub", "b.md"), draft)
+	for under, want := range map[string]string{"a.md": "p/a.md", "sub": "p/sub/b.md"} {
+		r, err := ws.Findings("p", filepath.Join(root, "p", under))
+		if err != nil || len(r.Items) != 1 || r.Items[0].Path != want || r.Skipped != 0 || r.Fountain != 0 {
+			t.Errorf("%s: %+v, %v", under, r, err)
+		}
+	}
+	if r, err := ws.Findings("p", filepath.Join(root, "p")); err != nil || len(r.Items) != 2 {
+		t.Errorf("project directory: %+v, %v", r, err)
+	}
+	if _, err := ws.Findings("p", filepath.Join(root, "p", "none.md")); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("missing: %v", err)
+	}
+	if _, err := ws.Findings("p", filepath.Join(root, "p", "nested", "n.md")); !errors.Is(err, ErrOutsideProject) {
+		t.Errorf("nested project: %v", err)
 	}
 }

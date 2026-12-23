@@ -8,6 +8,8 @@
 - **`foulpapers review` and `decide`**: list the open findings of the editorial checks on Markdown drafts, and record
   your decision about one in a `.fp` sidecar.
 - **Checks**: filler words, Latin abbreviations, sentences over 35 words and a word used three times in one sentence.
+- **`filler`, `latin`, `length` and `repeated`** list the findings of one check. They and `review` take an optional
+  `PATH`: a project, or a directory or file in one.
 
 ## v0.0.1 — 2026-10-20
 

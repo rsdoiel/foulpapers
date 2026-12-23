@@ -76,14 +76,18 @@ timeline [PROJECT]
 check [PROJECT]
 : report continuity problems (advisory); exits 1 when there are any
 
-review [PROJECT]
+review [PATH]
 : list the open findings of the editorial checks; exits 1 when there are any
+
+filler [PATH], latin [PATH], length [PATH], repeated [PATH]
+: list the open findings of one check
 
 decide ID accepted|dismissed [NOTE...]
 : record your decision about one finding of the current project
 
-PROJECT is a directory name in the workspace. It may be left out inside a
-project.
+PROJECT is a directory name in the workspace. PATH is a project, or a
+directory or file in one, as seen from the current directory. Both may be left
+out inside a project.
 
 # EXIT STATUS
 
@@ -112,7 +116,8 @@ project.
 # SEE ALSO
 
 {app_name} help init, {app_name} help new, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
-{app_name} help check, {app_name} help review, {app_name} help decide
+{app_name} help check, {app_name} help review, {app_name} help filler, {app_name} help latin,
+{app_name} help length, {app_name} help repeated, {app_name} help decide
 
 `
 
@@ -298,7 +303,7 @@ const ReviewHelpText = `%{app_name}-review(1) user manual | version {version} {r
 
 # SYNOPSIS
 
-{app_name} review [PROJECT]
+{app_name} review [PATH]
 
 # DESCRIPTION
 
@@ -331,12 +336,46 @@ A dismissed finding is not listed. An accepted one is listed, marked
 [accepted], until the text changes. A dismissed sentence that has since been
 edited is listed again, marked [drifted].
 
+PATH is a project, or a directory or file in one, as seen from the current
+directory. Without it the whole of the project you are in is reviewed.
+
+To work through one kind of finding at a time use {app_name} filler, latin,
+length or repeated.
+
 # EXIT STATUS
 
 0 when nothing is open, 1 when something is, 2, 66 and 70 as in {app_name}(1);
 65 when a sidecar cannot be read.
 
 `
+
+// checkHelpText builds the page of the verb that lists one check's findings.
+func checkHelpText(check, summary, flags string) string {
+	return `%{app_name}-` + check + `(1) user manual | version {version} {release_hash}
+% R. S. Doiel
+% {release_date}
+
+# NAME
+
+{app_name} ` + check + ` — list ` + summary + `
+
+# SYNOPSIS
+
+{app_name} ` + check + ` [PATH]
+
+# DESCRIPTION
+
+Flags ` + flags + `.
+
+Lists the open findings of this check alone. PATH, the manuscripts read, the
+output, decisions and exit status are as for {app_name} review.
+
+# SEE ALSO
+
+{app_name} help review, {app_name} help decide
+
+`
+}
 
 // DecideHelpText is the foulpapers-decide(1) page.
 const DecideHelpText = `%{app_name}-decide(1) user manual | version {version} {release_hash}

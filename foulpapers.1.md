@@ -72,14 +72,18 @@ timeline [PROJECT]
 check [PROJECT]
 : report continuity problems (advisory); exits 1 when there are any
 
-review [PROJECT]
+review [PATH]
 : list the open findings of the editorial checks; exits 1 when there are any
+
+filler [PATH], latin [PATH], length [PATH], repeated [PATH]
+: list the open findings of one check
 
 decide ID accepted|dismissed [NOTE...]
 : record your decision about one finding of the current project
 
-PROJECT is a directory name in the workspace. It may be left out inside a
-project.
+PROJECT is a directory name in the workspace. PATH is a project, or a
+directory or file in one, as seen from the current directory. Both may be left
+out inside a project.
 
 # EXIT STATUS
 
@@ -108,5 +112,6 @@ project.
 # SEE ALSO
 
 foulpapers help init, foulpapers help new, foulpapers help ingest, foulpapers help scenes, foulpapers help timeline,
-foulpapers help check, foulpapers help review, foulpapers help decide
+foulpapers help check, foulpapers help review, foulpapers help filler, foulpapers help latin,
+foulpapers help length, foulpapers help repeated, foulpapers help decide
 

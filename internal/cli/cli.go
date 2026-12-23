@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/rsdoiel/foulpapers"
@@ -40,6 +41,10 @@ var verbHelp = map[string]string{
 	"timeline": TimelineHelpText,
 	"check":    CheckHelpText,
 	"review":   ReviewHelpText,
+	"filler":   checkHelpText("filler", "filler words", "very, really, just, actually, quite and basically"),
+	"latin":    checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
+	"length":   checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
+	"repeated": checkHelpText("repeated", "repeated words", "a word of four letters or more used three or more times in one sentence;\ncommon words such as \"that\" and \"with\" do not count"),
 	"decide":   DecideHelpText,
 }
 
@@ -198,6 +203,13 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		return runDecide(ws, rest, stdout, stderr)
 	}
 
+	if verb == "review" {
+		return runReview(ws, "", rest, stdout, stderr)
+	}
+	if slices.Contains(annotate.Names(), verb) {
+		return runReview(ws, verb, rest, stdout, stderr)
+	}
+
 	project := ""
 	if len(rest) == 1 {
 		project = rest[0]
@@ -218,8 +230,6 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		for _, e := range entries {
 			fmt.Fprintln(stdout, sceneLine(e))
 		}
-	case "review":
-		return runReview(ws, project, stdout, stderr)
 	case "check":
 		findings, err := ws.Check(project)
 		if err != nil {
@@ -235,15 +245,30 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 	return ExitOK
 }
 
-// runReview lists the open findings of a project and exits 1 when there are any.
-func runReview(ws *foulpapers.Workspace, project string, stdout, stderr io.Writer) int {
-	r, err := ws.Findings(project)
+// runReview lists the open findings of one check, or of all of them when check
+// is empty, and exits 1 when there are any. args holds at most a PATH: a
+// project, or a directory or file of one. Without it the project is the one
+// the current directory is in.
+func runReview(ws *foulpapers.Workspace, check string, args []string, stdout, stderr io.Writer) int {
+	at := "."
+	var under []string
+	if len(args) == 1 {
+		at, under = args[0], args
+		if _, err := os.Stat(at); err != nil {
+			return fail(stderr, err)
+		}
+	}
+	project, err := ws.ProjectAt(at)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	r, err := ws.Findings(project, under...)
 	if err != nil {
 		return fail(stderr, err)
 	}
 	code := ExitOK
 	for _, it := range r.Items {
-		if !it.Open() {
+		if !it.Open() || (check != "" && it.Check != check) {
 			continue
 		}
 		code = ExitNegative
@@ -330,7 +355,8 @@ func sceneLine(e knowledge.TimelineEntry) string {
 func fail(stderr io.Writer, err error) int {
 	fmt.Fprintf(stderr, "%s: %v\n", appName, err)
 	switch {
-	case errors.Is(err, foulpapers.ErrNotProject), errors.Is(err, foulpapers.ErrNoFinding), errors.Is(err, annotate.ErrInvalid):
+	case errors.Is(err, foulpapers.ErrNotProject), errors.Is(err, foulpapers.ErrNoFinding), errors.Is(err, annotate.ErrInvalid),
+		errors.Is(err, foulpapers.ErrOutsideProject):
 		return ExitUsage
 	case errors.Is(err, annotate.ErrMalformed):
 		return ExitDataErr

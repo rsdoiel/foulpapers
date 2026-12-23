@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/rsdoiel/foulpapers/annotate"
 )
 
 func TestReviewAndDecide(t *testing.T) {
@@ -61,5 +63,58 @@ func TestReviewShowsTheSentenceAsWritten(t *testing.T) {
 	want := "    It is very [cold](http://example.org/x) out."
 	if len(lines) != 2 || lines[1] != want {
 		t.Errorf("review = %q, want the second line %q", out, want)
+	}
+}
+
+func TestReviewAndTheCheckVerbs(t *testing.T) {
+	root := writing(t)
+	run(t, "init")
+	for _, name := range []string{"a.md", "b.md"} {
+		text := "---\ndraft: true\n---\nIt was very cold, e.g. icy.\n"
+		if err := os.WriteFile(filepath.Join(root, "the-fire", name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, c := range []struct {
+		args []string
+		code int
+		n    int
+	}{
+		{[]string{"review", "the-fire"}, 1, 4},
+		{[]string{"review", "the-fire/a.md"}, 1, 2},
+		{[]string{"filler", "the-fire"}, 1, 2},
+		{[]string{"latin", "the-fire/b.md"}, 1, 1},
+		{[]string{"length", "the-fire"}, 0, 0},
+		{[]string{"repeated", "the-fire/a.md"}, 0, 0},
+	} {
+		code, out, errOut := run(t, c.args...)
+		if n := strings.Count(out, "\n") / 2; code != c.code || n != c.n {
+			t.Errorf("%v = %d, %d findings, %q; want %d, %d", c.args, code, n, errOut, c.code, c.n)
+		}
+	}
+	for _, c := range []struct {
+		args []string
+		code int
+	}{
+		{[]string{"filler", "the-fire/none.md"}, 66},
+		{[]string{"filler", "."}, 2},
+		{[]string{"filler", "a", "b"}, 2},
+		{[]string{"review", "-check", "latin"}, 2},
+	} {
+		if code, _, errOut := run(t, c.args...); code != c.code {
+			t.Errorf("%v = %d %q, want %d", c.args, code, errOut, c.code)
+		}
+	}
+	t.Chdir(filepath.Join(root, "the-fire"))
+	if code, out, errOut := run(t, "latin"); code != 1 || strings.Count(out, "\n") != 4 {
+		t.Errorf("latin in the project = %d %q %q", code, out, errOut)
+	}
+}
+
+func TestEveryCheckHasAVerb(t *testing.T) {
+	for _, name := range annotate.Names() {
+		if _, ok := verbHelp[name]; !ok {
+			t.Errorf("check %q has no verb", name)
+		}
 	}
 }

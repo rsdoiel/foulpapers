@@ -80,6 +80,8 @@ foulpapers scenes
 foulpapers timeline
 foulpapers check
 foulpapers review                         # list open findings
+foulpapers length                         # only long sentences
+foulpapers filler chapter1.md             # one check, one file
 foulpapers decide ID dismissed "my voice"   # or accepted
 ```
 

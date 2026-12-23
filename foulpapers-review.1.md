@@ -8,7 +8,7 @@ foulpapers review — list open findings
 
 # SYNOPSIS
 
-foulpapers review [PROJECT]
+foulpapers review [PATH]
 
 # DESCRIPTION
 
@@ -40,6 +40,12 @@ of files left out is reported on standard error.
 A dismissed finding is not listed. An accepted one is listed, marked
 [accepted], until the text changes. A dismissed sentence that has since been
 edited is listed again, marked [drifted].
+
+PATH is a project, or a directory or file in one, as seen from the current
+directory. Without it the whole of the project you are in is reviewed.
+
+To work through one kind of finding at a time use foulpapers filler, latin,
+length or repeated.
 
 # EXIT STATUS
 

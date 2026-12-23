@@ -4,11 +4,30 @@ import "sort"
 
 // checks are the deterministic checks in the order their findings are listed
 // when two flag the same sentence (DR-0003).
-var checks = []func(scene string, sentences []Sentence) []Finding{
-	Filler,
-	Latin,
-	Length,
-	Repeated,
+var checks = []struct {
+	name string
+	run  func(scene string, sentences []Sentence) []Finding
+}{
+	{"filler", Filler},
+	{"latin", Latin},
+	{"length", Length},
+	{"repeated", Repeated},
+}
+
+/** Names lists the checks Check runs, as Finding.Check gives them.
+ *
+ * Returns:
+ *   []string — the check names, in the order Check runs them
+ *
+ * Example:
+ *   fmt.Println(strings.Join(annotate.Names(), ", "))
+ */
+func Names() []string {
+	names := make([]string, len(checks))
+	for i, c := range checks {
+		names[i] = c.name
+	}
+	return names
 }
 
 /** Check runs every deterministic check over the sentences of one scene.
@@ -28,7 +47,7 @@ var checks = []func(scene string, sentences []Sentence) []Finding{
 func Check(scene string, sentences []Sentence) []Finding {
 	var out []Finding
 	for _, c := range checks {
-		out = append(out, c(scene, sentences)...)
+		out = append(out, c.run(scene, sentences)...)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Start < out[j].Start })
 	return out

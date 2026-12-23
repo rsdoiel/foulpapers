@@ -19,6 +19,11 @@ import (
  */
 var ErrNoFinding = errors.New("no such finding")
 
+/** ErrOutsideProject is returned by Findings for a path that is not part of
+ * the project being reviewed. It is a bad value on the command line.
+ */
+var ErrOutsideProject = errors.New("outside the project")
+
 /** Item is a finding in a manuscript and where the writer's decision leaves it.
  * State is empty for no decision, annotate.Accepted, annotate.Dismissed, or
  * annotate.Drifted when a dismissed sentence has since been edited.
@@ -49,10 +54,49 @@ type Decided struct {
 	AddedAttribute bool   // the union merge line was added to .gitattributes
 }
 
+// selected returns the workspace-relative form of each path, which must exist
+// and belong to project.
+func (ws *Workspace) selected(project string, under []string) ([]string, error) {
+	var out []string
+	for _, p := range under {
+		if _, err := os.Stat(p); err != nil {
+			return nil, err
+		}
+		if owner, err := ws.ProjectAt(p); err != nil || owner != project {
+			return nil, fmt.Errorf("%w: %s is not part of %s", ErrOutsideProject, p, project)
+		}
+		abs, err := filepath.Abs(p)
+		if err != nil {
+			return nil, err
+		}
+		rel, err := filepath.Rel(ws.Root, abs)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, filepath.ToSlash(rel))
+	}
+	return out, nil
+}
+
+// within reports whether rel is one of the selected paths or beneath one. An
+// empty selection holds everything.
+func within(rel string, selected []string) bool {
+	for _, s := range selected {
+		if rel == s || strings.HasPrefix(rel, s+"/") {
+			return true
+		}
+	}
+	return len(selected) == 0
+}
+
 // manuscripts lists the project's files by extension, leaving out hidden
-// directories and nested projects.
-func (ws *Workspace) manuscripts(project string) (markdown []string, fountain int, err error) {
+// directories and nested projects, and anything not within under.
+func (ws *Workspace) manuscripts(project string, under ...string) (markdown []string, fountain int, err error) {
 	if err := ws.Project(project); err != nil {
+		return nil, 0, err
+	}
+	only, err := ws.selected(project, under)
+	if err != nil {
 		return nil, 0, err
 	}
 	top := filepath.Join(ws.Root, filepath.FromSlash(project))
@@ -72,7 +116,7 @@ func (ws *Workspace) manuscripts(project string) (markdown []string, fountain in
 			}
 			return nil
 		}
-		if !d.Type().IsRegular() || hidden {
+		if !d.Type().IsRegular() || hidden || !within(rel, only) {
 			return nil
 		}
 		switch strings.ToLower(path.Ext(rel)) {
@@ -91,19 +135,22 @@ func (ws *Workspace) manuscripts(project string) (markdown []string, fountain in
  * (DR-0002).
  *
  * Parameters:
- *   project (string) — the project name
+ *   project (string)    — the project name
+ *   under   (...string) — files or directories of the project to keep to,
+ *                         absolute or relative to the current directory;
+ *                         none reads the whole project
  *
  * Returns:
  *   Report — findings in file and text order, with the files left out
- *   error  — ErrNotProject, annotate.ErrMalformed for a bad sidecar, or a
- *            failure to read or ingest
+ *   error  — ErrNotProject, ErrOutsideProject, annotate.ErrMalformed for a
+ *            bad sidecar, or a failure to read or ingest
  *
  * Example:
  *   r, err := ws.Findings("Articles/Go")
  */
-func (ws *Workspace) Findings(project string) (Report, error) {
+func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
 	var r Report
-	files, fountain, err := ws.manuscripts(project)
+	files, fountain, err := ws.manuscripts(project, under...)
 	if err != nil {
 		return r, err
 	}
