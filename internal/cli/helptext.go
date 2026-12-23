@@ -87,7 +87,8 @@ timeline [PROJECT]
   established are marked
 
 check [PROJECT]
-: report continuity problems (advisory); exits 1 when there are any
+: report continuity problems (advisory), which exit 1, and decisions that no
+  finding takes any more
 
 review [PATH]
 : list the open findings of the editorial checks; exits 1 when there are any
@@ -312,7 +313,7 @@ const CheckHelpText = `%{app_name}-check(1) user manual | version {version} {rel
 
 # NAME
 
-{app_name} check — report continuity problems
+{app_name} check — report continuity problems and unmatched decisions
 
 # SYNOPSIS
 
@@ -324,6 +325,12 @@ Reports problems in the project's story data: unnumbered scenes, contradictory
 or unresolvable times, unknown references and similar. The report is advisory and
 changes nothing. It prints one finding per line and exits 1 when there is any, 0
 when there is none.
+
+It also lists each orphan-decision: one recorded by "{app_name} decide" that no
+finding takes any more, because the sentence was deleted or rewritten, the fix
+was made, or the manuscript is gone. The line names the sidecar, the decision,
+its check, ID, date and note. Orphans do not change the exit status, and the
+decisions stay in their .fp files.
 
 PROJECT is a directory name in the workspace. Inside a project it may be left
 out.
@@ -559,6 +566,10 @@ const DecideHelpText = `%{app_name}-decide(1) user manual | version {version} {r
 Records a decision about a finding of the project you are in, with ID as
 "{app_name} review" lists it. accepted means you agree and will fix it: the
 finding stays open until the text changes. dismissed closes it.
+
+An identical sentence in two manuscripts, with the same neighbours, has the
+same ID in both. The decision is then recorded for each, and each file written
+is named.
 
 The decision is appended to NAME.fp beside the manuscript; commit it with the
 manuscript. The first one in a project also adds "*.fp merge=union" to the

@@ -83,7 +83,8 @@ timeline [PROJECT]
   established are marked
 
 check [PROJECT]
-: report continuity problems (advisory); exits 1 when there are any
+: report continuity problems (advisory), which exit 1, and decisions that no
+  finding takes any more
 
 review [PATH]
 : list the open findings of the editorial checks; exits 1 when there are any

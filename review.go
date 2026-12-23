@@ -48,6 +48,8 @@ type Report struct {
 	Skipped    int  // Markdown files left out for their status
 	Fountain   int  // Fountain files, which have no checks yet
 	NoSpelling bool // hunspell is missing, so spelling was not checked
+
+	orphans []Orphan // of the manuscripts read; Orphans gives them out
 }
 
 /** WordList is a file in a project's directory naming words the spelling check
@@ -73,8 +75,8 @@ func (ws *Workspace) knownWords(project string) (map[string]bool, error) {
 
 /** Decided says what Decide wrote. */
 type Decided struct {
-	Sidecar        string // relative to the workspace
-	AddedAttribute bool   // the union merge line was added to .gitattributes
+	Sidecars       []string // each one written, relative to the workspace
+	AddedAttribute bool     // the union merge line was added to .gitattributes
 }
 
 // selected returns the workspace-relative form of each path, which must exist
@@ -122,25 +124,9 @@ func (ws *Workspace) manuscripts(project string, under ...string) (markdown []st
 	if err != nil {
 		return nil, 0, err
 	}
-	top := filepath.Join(ws.Root, filepath.FromSlash(project))
-	err = filepath.WalkDir(top, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, err := filepath.Rel(ws.Root, p)
-		if err != nil {
-			return err
-		}
-		rel = filepath.ToSlash(rel)
-		hidden := strings.HasPrefix(d.Name(), ".")
-		if d.IsDir() {
-			if p != top && (hidden || ws.isProject(rel)) {
-				return fs.SkipDir
-			}
-			return nil
-		}
-		if !d.Type().IsRegular() || hidden || !within(rel, only) {
-			return nil
+	err = ws.walk(project, func(rel string) {
+		if !within(rel, only) {
+			return
 		}
 		switch strings.ToLower(path.Ext(rel)) {
 		case ".md", ".markdown":
@@ -148,9 +134,28 @@ func (ws *Workspace) manuscripts(project string, under ...string) (markdown []st
 		case ".fountain":
 			fountain++
 		}
-		return nil
 	})
 	return markdown, fountain, err
+}
+
+// full is the path on disk of a workspace-relative path.
+func (ws *Workspace) full(rel string) string { return filepath.Join(ws.Root, filepath.FromSlash(rel)) }
+
+// rel is the workspace-relative form, with forward slashes, of a path beneath
+// the workspace.
+func (ws *Workspace) rel(p string) (string, error) {
+	r, err := filepath.Rel(ws.Root, p)
+	return filepath.ToSlash(r), err
+}
+
+// walkDir is filepath.WalkDir that stops at the first error.
+func walkDir(top string, visit func(string, fs.DirEntry) error) error {
+	return filepath.WalkDir(top, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		return visit(p, d)
+	})
 }
 
 /** Findings ingests the project's manuscripts, runs the checks on them and
@@ -172,15 +177,25 @@ func (ws *Workspace) manuscripts(project string, under ...string) (markdown []st
  *   r, err := ws.Findings("Articles/Go")
  */
 func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
+	r, read, err := ws.raise(project, under...)
+	if err != nil || len(read) == 0 {
+		return r, err
+	}
+	_, err = ws.Ingest(read...)
+	return r, err
+}
+
+// raise is Findings without the ingest. It also returns the files it reviewed.
+func (ws *Workspace) raise(project string, under ...string) (Report, []string, error) {
 	var r Report
 	files, fountain, err := ws.manuscripts(project, under...)
 	if err != nil {
-		return r, err
+		return r, nil, err
 	}
 	r.Fountain = fountain
 	known, err := ws.knownWords(project)
 	if err != nil {
-		return r, err
+		return r, nil, err
 	}
 	// read everything first: hunspell is slow to start, so it is asked once
 	type manuscript struct {
@@ -194,7 +209,7 @@ func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
 		full := filepath.Join(ws.Root, filepath.FromSlash(rel))
 		src, err := os.ReadFile(full)
 		if err != nil {
-			return r, err
+			return r, nil, err
 		}
 		m := annotate.Markdown(src)
 		if !annotate.Reviewable(m.Status) {
@@ -212,7 +227,7 @@ func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
 	if errors.Is(err, annotate.ErrNoHunspell) {
 		r.NoSpelling = len(reviewed) > 0
 	} else if err != nil {
-		return r, err
+		return r, nil, err
 	}
 
 	var ingest []string
@@ -236,7 +251,7 @@ func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
 		}
 		decisions, err := annotate.ReadSidecar(annotate.SidecarPath(full))
 		if err != nil {
-			return r, err
+			return r, nil, err
 		}
 		items := make([]Item, len(found))
 		for i, f := range found {
@@ -255,18 +270,17 @@ func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
 				}
 			}
 		}
+		r.orphans = append(r.orphans, orphansOf(annotate.SidecarPath(rel),
+			annotate.Resolve(found, annotate.Current(decisions)).Orphans, decisions, r.NoSpelling)...)
 		r.Items = append(r.Items, items...)
 	}
-	if len(ingest) > 0 {
-		if _, err := ws.Ingest(ingest...); err != nil {
-			return r, err
-		}
-	}
-	return r, nil
+	return r, ingest, nil
 }
 
-/** Decide records the writer's decision about one finding in the sidecar beside
- * its manuscript. The first sidecar in a project also adds the union merge line
+/** Decide records the writer's decision about a finding in the sidecar beside
+ * its manuscript. An identical sentence in another manuscript raises a finding
+ * with the same id, so the decision is recorded for every manuscript that
+ * raises it. The first sidecar in a project also adds the union merge line
  * to the project's .gitattributes (DR-0001).
  *
  * Parameters:
@@ -276,7 +290,7 @@ func (ws *Workspace) Findings(project string, under ...string) (Report, error) {
  *   note     (string) — the writer's words, may be empty
  *
  * Returns:
- *   Decided — what was written
+ *   Decided — what was written, including what was written before a failure
  *   error   — ErrNoFinding, annotate.ErrInvalid, or as Findings
  *
  * Example:
@@ -302,11 +316,13 @@ func (ws *Workspace) Decide(project, id, decision, note string) (Decided, error)
 		if err != nil {
 			return d, err
 		}
-		d.Sidecar = sidecar
-		d.AddedAttribute, err = addUnionMerge(filepath.Join(ws.Root, filepath.FromSlash(project), ".gitattributes"))
-		return d, err
+		d.Sidecars = append(d.Sidecars, sidecar)
 	}
-	return d, fmt.Errorf("%w: %s in %s", ErrNoFinding, id, project)
+	if len(d.Sidecars) == 0 {
+		return d, fmt.Errorf("%w: %s in %s", ErrNoFinding, id, project)
+	}
+	d.AddedAttribute, err = addUnionMerge(filepath.Join(ws.Root, filepath.FromSlash(project), ".gitattributes"))
+	return d, err
 }
 
 // addUnionMerge appends the sidecar merge rule to file unless it is there.

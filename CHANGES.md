@@ -22,8 +22,11 @@
 - **`foulpapers links [PATH]`** lists links and pictures with no target, such as `[Free Pascal]()`. `review`
   includes it.
 
+- `check` lists decisions that no finding takes any more.
+
 ### Fixed
 
+- `decide` records its decision for every manuscript that raises the finding, not only the first.
 - `passive` no longer flags "it's raised questions", where `'s` means "has".
 - A fenced code block no longer ends at an indented mark, or at one with text after it, so code is not checked as
   prose and the prose after the block is not skipped.

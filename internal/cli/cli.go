@@ -280,6 +280,20 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		for _, f := range findings {
 			fmt.Fprintf(stdout, "%-20s %s: %s\n", f.Kind, f.Document, f.Message)
 		}
+		orphans, err := ws.Orphans(project)
+		if err != nil {
+			return fail(stderr, err)
+		}
+		// listed for the writer to see, and no failure: a fix that was made
+		// leaves its decision behind
+		for _, o := range orphans {
+			note := ""
+			if o.Note != "" {
+				note = ": " + o.Note
+			}
+			fmt.Fprintf(stdout, "%-20s %s: %s %s %s from %s%s\n", "orphan-decision", o.Sidecar,
+				o.Decision.Decision, o.Check, o.ID, o.At.Format("2006-01-02"), note)
+		}
 		if len(findings) > 0 {
 			return ExitNegative
 		}
@@ -394,7 +408,9 @@ func runDecide(ws *foulpapers.Workspace, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return fail(stderr, err)
 	}
-	fmt.Fprintf(stdout, "%s %s in %s\n", args[1], args[0], d.Sidecar)
+	for _, sidecar := range d.Sidecars {
+		fmt.Fprintf(stdout, "%s %s in %s\n", args[1], args[0], sidecar)
+	}
 	if d.AddedAttribute {
 		fmt.Fprintf(stdout, "added \"*.fp merge=union\" to %s/.gitattributes\n", project)
 	}
