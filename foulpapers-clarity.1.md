@@ -1,0 +1,25 @@
+%foulpapers-clarity(1) user manual | version 0.0.1 76e8c13
+% R. S. Doiel
+% 2026-10-20
+
+# NAME
+
+foulpapers clarity — list what makes a sentence hard to follow
+
+# SYNOPSIS
+
+foulpapers clarity [PATH]
+
+# DESCRIPTION
+
+Lists the open findings of the checks on whether a reader can follow a
+sentence: latin, length and repeated. filler is not one of them.
+
+PATH, the manuscripts read, the output, decisions and exit status are as for
+foulpapers review.
+
+# SEE ALSO
+
+foulpapers help latin, foulpapers help length, foulpapers help repeated,
+foulpapers help review
+

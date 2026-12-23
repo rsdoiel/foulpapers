@@ -45,7 +45,7 @@ PATH is a project, or a directory or file in one, as seen from the current
 directory. Without it the whole of the project you are in is reviewed.
 
 To work through one kind of finding at a time use foulpapers filler, latin,
-length or repeated.
+length or repeated, or foulpapers clarity for the last three together.
 
 # EXIT STATUS
 

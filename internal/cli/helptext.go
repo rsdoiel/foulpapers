@@ -79,6 +79,10 @@ check [PROJECT]
 review [PATH]
 : list the open findings of the editorial checks; exits 1 when there are any
 
+clarity [PATH]
+: list the open findings on whether a reader can follow a sentence: latin,
+  length and repeated
+
 filler [PATH], latin [PATH], length [PATH], repeated [PATH]
 : list the open findings of one check
 
@@ -116,7 +120,7 @@ out inside a project.
 # SEE ALSO
 
 {app_name} help init, {app_name} help new, {app_name} help ingest, {app_name} help scenes, {app_name} help timeline,
-{app_name} help check, {app_name} help review, {app_name} help filler, {app_name} help latin,
+{app_name} help check, {app_name} help review, {app_name} help clarity, {app_name} help filler, {app_name} help latin,
 {app_name} help length, {app_name} help repeated, {app_name} help decide
 
 `
@@ -340,12 +344,40 @@ PATH is a project, or a directory or file in one, as seen from the current
 directory. Without it the whole of the project you are in is reviewed.
 
 To work through one kind of finding at a time use {app_name} filler, latin,
-length or repeated.
+length or repeated, or {app_name} clarity for the last three together.
 
 # EXIT STATUS
 
 0 when nothing is open, 1 when something is, 2, 66 and 70 as in {app_name}(1);
 65 when a sidecar cannot be read.
+
+`
+
+// ClarityHelpText is the foulpapers-clarity(1) page.
+const ClarityHelpText = `%{app_name}-clarity(1) user manual | version {version} {release_hash}
+% R. S. Doiel
+% {release_date}
+
+# NAME
+
+{app_name} clarity — list what makes a sentence hard to follow
+
+# SYNOPSIS
+
+{app_name} clarity [PATH]
+
+# DESCRIPTION
+
+Lists the open findings of the checks on whether a reader can follow a
+sentence: latin, length and repeated. filler is not one of them.
+
+PATH, the manuscripts read, the output, decisions and exit status are as for
+{app_name} review.
+
+# SEE ALSO
+
+{app_name} help latin, {app_name} help length, {app_name} help repeated,
+{app_name} help review
 
 `
 

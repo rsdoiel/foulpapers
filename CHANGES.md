@@ -10,6 +10,7 @@
 - **Checks**: filler words, Latin abbreviations, sentences over 35 words and a word used three times in one sentence.
 - **`filler`, `latin`, `length` and `repeated`** list the findings of one check. They and `review` take an optional
   `PATH`: a project, or a directory or file in one.
+- **`foulpapers clarity [PATH]`** lists the `latin`, `length` and `repeated` findings together.
 
 ## v0.0.1 — 2026-10-20
 

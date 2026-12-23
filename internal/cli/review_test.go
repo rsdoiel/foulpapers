@@ -3,6 +3,7 @@ package cli
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -83,6 +84,8 @@ func TestReviewAndTheCheckVerbs(t *testing.T) {
 		{[]string{"review", "the-fire"}, 1, 4},
 		{[]string{"review", "the-fire/a.md"}, 1, 2},
 		{[]string{"filler", "the-fire"}, 1, 2},
+		{[]string{"clarity", "the-fire"}, 1, 2},
+		{[]string{"clarity", "the-fire/a.md"}, 1, 1},
 		{[]string{"latin", "the-fire/b.md"}, 1, 1},
 		{[]string{"length", "the-fire"}, 0, 0},
 		{[]string{"repeated", "the-fire/a.md"}, 0, 0},
@@ -108,6 +111,18 @@ func TestReviewAndTheCheckVerbs(t *testing.T) {
 	t.Chdir(filepath.Join(root, "the-fire"))
 	if code, out, errOut := run(t, "latin"); code != 1 || strings.Count(out, "\n") != 4 {
 		t.Errorf("latin in the project = %d %q %q", code, out, errOut)
+	}
+}
+
+// clarity names checks by string; each must be one annotate runs
+func TestClarityRunsRealChecks(t *testing.T) {
+	if got := strings.Join(checkGroups["clarity"], " "); got != "latin length repeated" {
+		t.Errorf("clarity = %q", got)
+	}
+	for _, name := range checkGroups["clarity"] {
+		if !slices.Contains(annotate.Names(), name) {
+			t.Errorf("clarity names %q, which is not a check", name)
+		}
 	}
 }
 

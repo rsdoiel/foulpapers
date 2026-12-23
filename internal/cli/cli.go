@@ -41,11 +41,17 @@ var verbHelp = map[string]string{
 	"timeline": TimelineHelpText,
 	"check":    CheckHelpText,
 	"review":   ReviewHelpText,
+	"clarity":  ClarityHelpText,
 	"filler":   checkHelpText("filler", "filler words", "very, really, just, actually, quite and basically"),
 	"latin":    checkHelpText("latin", "Latin abbreviations", "e.g., i.e., etc., cf. and viz., each to be cut or moved to a note"),
 	"length":   checkHelpText("length", "long sentences", "a sentence of more than 35 words, not counting inline code"),
 	"repeated": checkHelpText("repeated", "repeated words", "a word of four letters or more used three or more times in one sentence;\ncommon words such as \"that\" and \"with\" do not count"),
 	"decide":   DecideHelpText,
+}
+
+// checkGroups are the verbs that list several checks at once.
+var checkGroups = map[string][]string{
+	"clarity": {"latin", "length", "repeated"},
 }
 
 // standardOptions are the options every program of the workspace accepts.
@@ -204,10 +210,13 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 	}
 
 	if verb == "review" {
-		return runReview(ws, "", rest, stdout, stderr)
+		return runReview(ws, nil, rest, stdout, stderr)
+	}
+	if group, ok := checkGroups[verb]; ok {
+		return runReview(ws, group, rest, stdout, stderr)
 	}
 	if slices.Contains(annotate.Names(), verb) {
-		return runReview(ws, verb, rest, stdout, stderr)
+		return runReview(ws, []string{verb}, rest, stdout, stderr)
 	}
 
 	project := ""
@@ -245,11 +254,11 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 	return ExitOK
 }
 
-// runReview lists the open findings of one check, or of all of them when check
-// is empty, and exits 1 when there are any. args holds at most a PATH: a
+// runReview lists the open findings of the named checks, or of all of them when
+// there are none, and exits 1 when there are any. args holds at most a PATH: a
 // project, or a directory or file of one. Without it the project is the one
 // the current directory is in.
-func runReview(ws *foulpapers.Workspace, check string, args []string, stdout, stderr io.Writer) int {
+func runReview(ws *foulpapers.Workspace, checks []string, args []string, stdout, stderr io.Writer) int {
 	at := "."
 	var under []string
 	if len(args) == 1 {
@@ -268,7 +277,7 @@ func runReview(ws *foulpapers.Workspace, check string, args []string, stdout, st
 	}
 	code := ExitOK
 	for _, it := range r.Items {
-		if !it.Open() || (check != "" && it.Check != check) {
+		if !it.Open() || (len(checks) > 0 && !slices.Contains(checks, it.Check)) {
 			continue
 		}
 		code = ExitNegative
