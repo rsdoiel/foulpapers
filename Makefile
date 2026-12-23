@@ -16,15 +16,15 @@ RELEASE_DATE = $(shell date +%Y-%m-%d)
 
 RELEASE_HASH=$(shell git log --pretty=format:'%h' -n 1)
 
-MAN_PAGES_1 = $(shell ls -1 *.1.md | sed -E 's/.1.md/.1/g')
+MAN_PAGES_1 = $(patsubst %.md,%,$(wildcard *.1.md))
 
-MAN_PAGES_3 = $(shell ls -1 *.3.md | sed -E 's/.3.md/.3/g')
+MAN_PAGES_3 = $(patsubst %.md,%,$(wildcard *.3.md))
 
-MAN_PAGES_7 = $(shell ls -1 *.7.md | sed -E 's/.7.md/.7/g')
+MAN_PAGES_7 = $(patsubst %.md,%,$(wildcard *.7.md))
 
 HTML_PAGES = $(shell find . -type f -not -path './bin/*' -not -path './.git/*' | grep -E '\.html$$')
 
-DOCS = $(shell ls -1 *.?.md)
+DOCS = $(wildcard *.?.md)
 
 # version.go is left out: it has a rule (cmt, under generate), and listing it
 # here would make every build run cmt through that rule.
