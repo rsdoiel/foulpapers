@@ -18,6 +18,10 @@ const HelpText = `%{app_name}(1) user manual | version {version} {release_hash}
 
 {app_name} help [VERB]
 
+{app_name} version
+
+{app_name} license
+
 # DESCRIPTION
 
 {app_name} indexes a manuscript written in Fountain or Markdown and reports on
@@ -56,6 +60,15 @@ Each is accepted with one or two dashes: -help and --help are the same option.
 : display the program name, version and release hash
 
 # VERBS
+
+help [VERB]
+: display this page, or a verb's page, as -help does
+
+version
+: display the version, as -version does
+
+license
+: display the license, as -license does
 
 init
 : make the current directory a workspace
@@ -105,23 +118,40 @@ out inside a project.
 : success
 
 1
-: check found problems, or review has open findings
+: check found problems, review has open findings, or decide was given an ID
+  that no finding has
 
 2
 : the command line is wrong: unknown verb or option, missing or surplus
   argument, or a name or file that is not in a project
 
 65
-: a sidecar (.fp) file cannot be read
+: a sidecar (.fp) file or the database holds what cannot be read
 
 66
-: no workspace was found, or a named file is missing
+: no workspace was found, a named file is missing, or spelling was asked for
+  without hunspell
 
-73
-: init was run inside an existing workspace, or new on an existing project
+69
+: hunspell is installed but failed
 
 70
-: an internal or database error
+: an internal error
+
+73
+: init was run inside an existing workspace, or new on an existing project or
+  where a file is in the way
+
+74
+: a read or write failed part way
+
+75
+: the database is locked; try again
+
+77
+: the system refused access to a file or directory
+
+Any verb may also exit 70, 74, 75 or 77.
 
 # SEE ALSO
 
@@ -208,7 +238,8 @@ Indexes each Fountain or Markdown FILE into the project it lives in: the nearest
 directory above it, beneath the workspace, that holds a foulpapers.yaml. A file is stored
 under its path relative to the workspace, so the index stays valid when the
 workspace sits elsewhere. An unchanged file is skipped but its story events are
-still rebuilt. Every file is tried; the first failure decides the exit status.
+still rebuilt. Every file is tried; the first failure, in command line order, decides the exit status, and the
+number of files that failed is reported.
 Warnings about story metadata that was not understood are written to standard
 error.
 
@@ -519,7 +550,7 @@ project's .gitattributes, so two machines' decisions merge without conflict.
 
 # EXIT STATUS
 
-0, 2, 66 and 70 as in {app_name}(1); 2 also for an unknown ID; 65 when a
-sidecar cannot be read.
+0, 2, 66 and 70 as in {app_name}(1); 1 for an unknown ID; 65 when a sidecar
+cannot be read.
 
 `

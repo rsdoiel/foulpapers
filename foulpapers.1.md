@@ -14,6 +14,10 @@ foulpapers VERB [PARAMETERS...]
 
 foulpapers help [VERB]
 
+foulpapers version
+
+foulpapers license
+
 # DESCRIPTION
 
 foulpapers indexes a manuscript written in Fountain or Markdown and reports on
@@ -52,6 +56,15 @@ Each is accepted with one or two dashes: -help and --help are the same option.
 : display the program name, version and release hash
 
 # VERBS
+
+help [VERB]
+: display this page, or a verb's page, as -help does
+
+version
+: display the version, as -version does
+
+license
+: display the license, as -license does
 
 init
 : make the current directory a workspace
@@ -101,23 +114,40 @@ out inside a project.
 : success
 
 1
-: check found problems, or review has open findings
+: check found problems, review has open findings, or decide was given an ID
+  that no finding has
 
 2
 : the command line is wrong: unknown verb or option, missing or surplus
   argument, or a name or file that is not in a project
 
 65
-: a sidecar (.fp) file cannot be read
+: a sidecar (.fp) file or the database holds what cannot be read
 
 66
-: no workspace was found, or a named file is missing
+: no workspace was found, a named file is missing, or spelling was asked for
+  without hunspell
 
-73
-: init was run inside an existing workspace, or new on an existing project
+69
+: hunspell is installed but failed
 
 70
-: an internal or database error
+: an internal error
+
+73
+: init was run inside an existing workspace, or new on an existing project or
+  where a file is in the way
+
+74
+: a read or write failed part way
+
+75
+: the database is locked; try again
+
+77
+: the system refused access to a file or directory
+
+Any verb may also exit 70, 74, 75 or 77.
 
 # SEE ALSO
 

@@ -39,7 +39,7 @@ func TestReviewAndDecide(t *testing.T) {
 	if code, out, _ = run(t, "review"); code != 0 || out != "" {
 		t.Errorf("dismissed: %d %q", code, out)
 	}
-	for _, args := range [][]string{{"decide"}, {"decide", id}, {"decide", id, "maybe"}, {"decide", "nope", "accepted"}, {"review", "a", "b"}} {
+	for _, args := range [][]string{{"decide"}, {"decide", id}, {"decide", id, "maybe"}, {"review", "a", "b"}} {
 		if code, _, _ := run(t, args...); code != 2 {
 			t.Errorf("%v: code = %d, want 2", args, code)
 		}

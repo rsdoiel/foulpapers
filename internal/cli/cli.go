@@ -4,11 +4,9 @@
 package cli
 
 import (
-	"errors"
 	"flag"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -17,17 +15,6 @@ import (
 	"github.com/rsdoiel/foulpapers"
 	"github.com/rsdoiel/foulpapers/annotate"
 	"github.com/rsdoiel/knowledge"
-)
-
-// Exit codes, per workspace DR-0003.
-const (
-	ExitOK         = 0
-	ExitNegative   = 1
-	ExitUsage      = 2
-	ExitDataErr    = 65
-	ExitNoInput    = 66
-	ExitInternal   = 70
-	ExitCantCreate = 73
 )
 
 const appName = "foulpapers"
@@ -119,8 +106,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	verb, rest := fs.Arg(0), fs.Args()[1:]
-	if verb == "help" {
+	switch verb {
+	case "help":
 		return runHelp(rest, stdout, stderr)
+	case "version", "license":
+		return runStandardVerb(verb, rest, stdout, stderr)
 	}
 	if _, ok := verbHelp[verb]; !ok {
 		fmt.Fprintf(stderr, "%s: unknown verb %q. Run '%s -help' for usage.\n", appName, verb, appName)
@@ -136,6 +126,10 @@ func runHelp(args []string, stdout, stderr io.Writer) int {
 		helpPage(stdout, HelpText)
 		return ExitOK
 	case 1:
+		if slices.Contains(standardVerbs, args[0]) {
+			helpPage(stdout, HelpText)
+			return ExitOK
+		}
 		if text, ok := verbHelp[args[0]]; ok {
 			helpPage(stdout, text)
 			return ExitOK
@@ -145,6 +139,33 @@ func runHelp(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintf(stderr, "%s help: takes at most one verb\n", appName)
 	return ExitUsage
+}
+
+// standardVerbs mirror the standard options. They are described in
+// foulpapers(1) and have no page of their own.
+var standardVerbs = []string{"help", "version", "license"}
+
+// runStandardVerb implements `foulpapers version` and `foulpapers license`,
+// which do what -version and -license do.
+func runStandardVerb(verb string, args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet(appName+" "+verb, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() {}
+	var std standardOptions
+	std.register(fs, false)
+	if err := fs.Parse(args); err != nil {
+		fmt.Fprintf(stderr, "Run '%s -help' for usage.\n", appName)
+		return ExitUsage
+	}
+	switch {
+	case std.help:
+		helpPage(stdout, HelpText)
+		return ExitOK
+	case fs.NArg() > 0:
+		fmt.Fprintf(stderr, "%s %s: unexpected argument %q\n", appName, verb, fs.Arg(0))
+		return ExitUsage
+	}
+	return Run([]string{"-" + verb}, stdout, stderr)
 }
 
 // runVerb parses the verb's own options, of which there are none beyond
@@ -201,7 +222,7 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 			}
 		}
 		if err != nil {
-			return fail(stderr, err)
+			return failIngest(stderr, err, len(rest))
 		}
 		return ExitOK
 	}
@@ -260,6 +281,21 @@ func runVerb(verb string, args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	return ExitOK
+}
+
+// failIngest reports each file that failed on a line of its own. The first, in
+// command line order, decides the exit status.
+func failIngest(stderr io.Writer, err error, files int) int {
+	joined, ok := err.(interface{ Unwrap() []error })
+	if !ok {
+		return fail(stderr, err)
+	}
+	failed := joined.Unwrap()
+	for _, e := range failed {
+		fail(stderr, e)
+	}
+	fmt.Fprintf(stderr, "%s ingest: %d of %d files failed\n", appName, len(failed), files)
+	return exitCode(failed[0])
 }
 
 // runReview lists the open findings of the named checks, or of all of them when
@@ -408,19 +444,3 @@ func sceneLine(e knowledge.TimelineEntry) string {
 }
 
 // fail reports err on stderr and returns the exit code for its class.
-func fail(stderr io.Writer, err error) int {
-	fmt.Fprintf(stderr, "%s: %v\n", appName, err)
-	switch {
-	case errors.Is(err, foulpapers.ErrNotProject), errors.Is(err, foulpapers.ErrNoFinding), errors.Is(err, annotate.ErrInvalid),
-		errors.Is(err, foulpapers.ErrOutsideProject),
-		errors.Is(err, foulpapers.ErrNotMarkdown):
-		return ExitUsage
-	case errors.Is(err, annotate.ErrMalformed):
-		return ExitDataErr
-	case errors.Is(err, fs.ErrNotExist):
-		return ExitNoInput
-	case errors.Is(err, fs.ErrExist):
-		return ExitCantCreate
-	}
-	return ExitInternal
-}

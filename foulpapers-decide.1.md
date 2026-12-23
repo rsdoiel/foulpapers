@@ -22,6 +22,6 @@ project's .gitattributes, so two machines' decisions merge without conflict.
 
 # EXIT STATUS
 
-0, 2, 66 and 70 as in foulpapers(1); 2 also for an unknown ID; 65 when a
-sidecar cannot be read.
+0, 2, 66 and 70 as in foulpapers(1); 1 for an unknown ID; 65 when a sidecar
+cannot be read.
 

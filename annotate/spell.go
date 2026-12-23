@@ -13,6 +13,11 @@ import (
 // Check runs: it needs the answer of an external program first.
 const SpellingCheck = "spelling"
 
+/** ErrHunspell is wrapped by the error for a hunspell that is installed but
+ * fails.
+ */
+var ErrHunspell = errors.New("hunspell failed")
+
 /** ErrNoHunspell is returned by Misspelled when hunspell is not on the PATH.
  * Spelling is optional, so callers report it and carry on (DR-0003).
  */
@@ -80,7 +85,7 @@ func Words(sentences []Sentence) []string {
  *
  * Returns:
  *   map[string]bool — the unknown words
- *   error           — ErrNoHunspell, or hunspell's own failure
+ *   error           — ErrNoHunspell, or one wrapping ErrHunspell
  *
  * Example:
  *   bad, err := annotate.Misspelled([]string{"recieved"})
@@ -99,7 +104,7 @@ func Misspelled(list []string) (map[string]bool, error) {
 	c.Stdin = strings.NewReader(strings.Join(list, "\n") + "\n")
 	c.Stdout, c.Stderr = &stdout, &stderr
 	if err := c.Run(); err != nil {
-		return nil, fmt.Errorf("hunspell: %w: %s", err, strings.TrimSpace(stderr.String()))
+		return nil, fmt.Errorf("%w: %w: %s", ErrHunspell, err, strings.TrimSpace(stderr.String()))
 	}
 	for _, w := range strings.Split(stdout.String(), "\n") {
 		if w = strings.TrimSpace(w); w != "" {

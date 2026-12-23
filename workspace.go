@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 
 	"github.com/rsdoiel/knowledge"
 )
@@ -242,6 +243,9 @@ func (ws *Workspace) NewProject(dir string) (string, error) {
 		return "", fmt.Errorf("%s is not a directory: %w", dir, fs.ErrExist)
 	}
 	if err := os.MkdirAll(abs, 0o755); err != nil {
+		if errors.Is(err, syscall.ENOTDIR) {
+			return "", fmt.Errorf("%s: a file is in the way: %w", dir, fs.ErrExist)
+		}
 		return "", err
 	}
 	f, err := os.OpenFile(filepath.Join(abs, ProjectMarker), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
@@ -292,18 +296,21 @@ func (ws *Workspace) projectID(name string, create bool) (int64, error) {
  *   res, err := ws.Ingest("the-long-fire/act1.fountain")
  */
 func (ws *Workspace) Ingest(paths ...string) ([]knowledge.DocumentIngestResult, error) {
-	type job struct{ rel, project string }
+	type job struct {
+		arg          int
+		rel, project string
+	}
 	var jobs []job
-	var errs []error
-	for _, p := range paths {
+	errs := make([]error, len(paths)) // by argument, so failures keep their order
+	for i, p := range paths {
 		project, err := ws.ProjectAt(p)
 		if err != nil {
-			errs = append(errs, err)
+			errs[i] = err
 			continue
 		}
 		abs, _ := filepath.Abs(p)
 		rel, _ := filepath.Rel(ws.Root, abs)
-		jobs = append(jobs, job{rel, project})
+		jobs = append(jobs, job{i, rel, project})
 	}
 
 	var results []knowledge.DocumentIngestResult
@@ -317,7 +324,7 @@ func (ws *Workspace) Ingest(paths ...string) ([]knowledge.DocumentIngestResult, 
 					continue
 				}
 			}
-			errs = append(errs, fmt.Errorf("%s: %w", j.rel, err))
+			errs[j.arg] = fmt.Errorf("%s: %w", j.rel, err)
 		}
 	}); err != nil {
 		return nil, err
