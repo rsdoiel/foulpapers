@@ -2,6 +2,7 @@ package annotate
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -34,6 +35,27 @@ var participles = wordSet(`beaten begun bent bet bitten bled blown born borne
 var notParticiples = wordSet(`bed embed red shed sled hundred sacred naked
 	wicked rugged kindred shred bored concerned excited interested married
 	pleased scared supposed tired worried`)
+
+// afterPassive are the words that may follow the participle when 's means "is".
+// Before any other word, as in "it's raised questions", it means "has".
+var afterPassive = wordSet(`about above across after against along among around
+	as at away back before behind below between beyond by down during for from
+	here in inside into near off on onto out outside over past since there
+	through throughout to together toward towards under until up upon via when
+	where while with within without and or but because if so than then not
+	again already also now once twice today too yet`)
+
+// naming are the participles that take a noun after them in a passive.
+var naming = wordSet(`called named termed considered dubbed`)
+
+// hasNotIs reports whether 's before the participle at ws[j] reads as "has".
+func hasNotIs(ws []string, j int) bool {
+	if naming[ws[j]] || j+1 == len(ws) {
+		return false
+	}
+	next := ws[j+1]
+	return !afterPassive[next] && !strings.HasSuffix(next, "ly")
+}
 
 // phraseBreak ends a phrase: a passive is not looked for across it.
 var phraseBreak = regexp.MustCompile("`[^`]*`?|[.,;:!?()\\[\\]{}\"“”—–]+|--")
@@ -70,7 +92,9 @@ func passivesIn(text string) []string {
 			for j < len(ws) && (between[ws[j]] || strings.HasSuffix(ws[j], "ly")) {
 				j++
 			}
-			if j < len(ws) && isParticiple(ws[j]) {
+			has := first == "'s" && !slices.Contains(ws[i+1:j], "been") &&
+				!slices.Contains(ws[i+1:j], "being") && j < len(ws) && hasNotIs(ws, j)
+			if j < len(ws) && isParticiple(ws[j]) && !has {
 				out = append(out, strings.Join(append([]string{first}, ws[i+1:j+1]...), " "))
 				i = j
 			}
@@ -83,7 +107,8 @@ func passivesIn(text string) []string {
  * in which a form of "be" is followed by a past participle, with adverbs
  * allowed between. The message quotes each such phrase. It works from word
  * forms and not from grammar, so it flags some participles used as adjectives
- * and misses a passive formed with "get" or with no "be". The passive is
+ * and misses a passive formed with "get" or with no "be". An 's followed by a
+ * participle and an object is read as "has". The passive is
  * sometimes the right choice, and a dismissal records that.
  *
  * Parameters:

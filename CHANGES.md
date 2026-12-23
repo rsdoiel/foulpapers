@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- `passive` no longer flags "it's raised questions", where `'s` means "has".
 - A fenced code block no longer ends at an indented mark, or at one with text after it, so code is not checked as
   prose and the prose after the block is not skipped.
 
