@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/glebarez/go-sqlite v1.23.0
-	github.com/rsdoiel/knowledge v0.0.34
+	github.com/rsdoiel/knowledge v0.0.35
 	golang.org/x/text v0.44.0
 	gopkg.in/yaml.v3 v3.0.1
 )
